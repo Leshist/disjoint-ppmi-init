@@ -1,6 +1,6 @@
 # X Thread Draft — `disjoint-ppmi-init` (`@dance_red_river` / Busy Beaver Lab)
 
-> **Usage:** 7 ready-to-post tweets. Every post is strictly `<= 276` characters (X `t.co=23` verified: 260, 272, 271, 273, 265, 264, 265 chars). Attach the listed dark-mode PNG from `figures/` to Posts 1, 4, 5, and 6 (dark PNGs match X dark mode cleanly). Replace `Leshist` in Post 7 with your GitHub username before posting.
+> **Usage:** 7 ready-to-post tweets. Every post is strictly `<= 276` characters (X `t.co=23` verified: 260, 272, 271, 273, 265, 264, 265 chars). Attach the listed dark-mode PNG from `figures/` to Posts 1, 4, 5, and 6 (dark PNGs match X dark mode cleanly).
 
 ---
 

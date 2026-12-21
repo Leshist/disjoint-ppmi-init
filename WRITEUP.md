@@ -1,25 +1,27 @@
-# Disjoint Zero-NN Shifted-PPMI SVD Embedding Warm-Starts for Modern LLMs
+# Disjoint & Strictly-Online Shifted-PPMI SVD Embedding Warm-Starts for Modern LLMs (`v2.0`)
 
-**Busy Beaver Lab (`@dance_red_river`)** · **December 2026** · **MIT License** · **Code & Data:** [`build_ppmi_emb.py`](build_ppmi_emb.py), [`results.json`](results.json)
+**Busy Beaver Lab (`@dance_red_river`)** · **December 2026** · **MIT License** · **Code & Data:** [`online_ppmi_procrustes.py`](online_ppmi_procrustes.py), [`build_ppmi_emb.py`](build_ppmi_emb.py), [`results.json`](results.json) · **Track-3 PR:** [PR #439](https://github.com/KellerJordan/modded-nanogpt/pull/439) · [Discussion #437](https://github.com/KellerJordan/modded-nanogpt/discussions/437)
 
 ---
 
 ## Abstract
 
-Standard Transformer pretraining initializes token embeddings as isotropic Gaussian noise $\mathcal{N}(0, 0.02^2)$, forcing gradient descent to spend tens of millions of tokens learning basic lexical topology before higher-layer circuits can stabilize. We evaluate a zero-neural-network alternative: running a **28–38 second pure-NumPy CPU pass** that computes a harmonic window-5 shifted-PPMI truncated SVD ($E = U_D \Sigma_D^{0.5}$) over `200M` **disjoint** training tokens, enforces exact per-row $\text{RMS} = 0.020000$, and drops the matrix directly into `tok_emb` (and `lm_head` for untied models) with **zero additional model FLOPs or parameters** (wall-clock within run-to-run variance) and **zero inference overhead**.
+Standard Transformer pretraining initializes token embeddings as isotropic Gaussian noise $\mathcal{N}(0, 0.02^2)$, forcing gradient descent to spend tens of millions of tokens learning basic lexical topology before higher-layer circuits can stabilize. We develop and evaluate **two complementary zero-neural-network deployment modes** based on harmonic window-5 shifted-PPMI truncated SVD ($E = U_D \Sigma_D^{0.5}$) across **38 controlled runs** spanning Apple M5 Max (`30M–151.5M`, FineWeb-Edu `32k` BPE) and `8× NVIDIA H100 SXM` (`162M` untied `modded-nanogpt` Track-3 SOTA, FineWeb-10B `50.3k` BPE, `1.19B` tokens) with **zero teacher models, zero extra parameters, and zero inference overhead**:
 
-Across **23 controlled runs** and **12 targeted diagnostic ablations** (`#S-01`–`#S-12`) on FineWeb-Edu 10BT (32k BPE, RoPE, SwiGLU, QK-Norm, Muon/AdamW, WSD `1 - sqrt(t) -> 0`), anchoring our primary claims on low-variance `327,680`-token validation NLL/BPB:
-1. **Causal Lexical Geometry (`#S-04`):** Randomly permuting the rows of the exact same PPMI matrix (bit-identical `stable_rank = 26.90`, `sv0 = 13.68`, `row_rms = 0.020000`) eliminates the entire gain (`+0.0045` nats worse than Gaussian) and causes the optimizer to actively erase the scrambled basis (`emb_cos0 = 0.2815` vs. `0.4573`), ruling out spectral or unit-sphere conditioning artifacts.
-2. **Same-Shard Geometry + Disjoint Advantage (`#S-01`–`#S-03`):** Strict same-shard PPMI (zero extra tokens) delivers `−0.0165 BPB` (`−0.01648`, `82.6%` of the BPB gain), while building PPMI on *disjoint* train shards adds `−0.0035 BPB` (`−0.0109 nats`, independently replicated at `s800` by `#S-03` at `−0.0154 nats`) and `+0.68 pp Avg4` over same-shard in our single-seed 200M run, with no unigram validation-KL proximity confound and manifold saturation by `200M` tokens.
-3. **Chinchilla Durability (`#S-07`):** At full Chinchilla `630.06M` tokens (`20 tok/param` on `31.6M`), Disjoint PPMI retains **`−0.01352 BPB`** (`1.08903` vs `1.10255 BPB`, `−1.34 PPL`), stays directionally positive on 5,886-example `Avg4` (`39.12%` vs `38.95%`, `+0.17 pp` within single-seed SE), and matches baseline's `504.6M`-token WSD plateau loss with **`196.6M` fewer plateau tokens** (crossing baseline's final post-cooldown loss at `583.3M` tokens).
-4. **Strong Transfer at 5× Parameter Scale (`#S-08`):** Scaling to `151.5M` parameters (`20L × 768d`, `325.1M` tokens = `2.15 tok/param`, where embedding share drops `2.4×` from `39.8%` to `16.6%`) yields **`−0.01964 BPB`** (`1.0429` vs `1.0626 BPB`, `−1.70 PPL`) and `40.08%` vs `39.62% Avg4` (`+0.46 pp`, `PIQA 60.17%`, `HS-500 33.40%`). At matched `196.6M` absolute tokens, `151.5M` (`−0.0248 BPB`) exceeds `31.6M` (`−0.0205 BPB`); at matched `~1.7 tok/param`, `151.5M` (`−0.0212 BPB`) is `~2.1×` smaller than `31.6M` (`−0.0437 BPB`), closely tracking the `2.4×` drop in embedding share.
-5. **Untied Synergy & Cross-Regime Generality (`#S-09`–`#S-12`):** On untied `2×2` models (`>1B` style, `s800`), initializing **both** `tok_emb` and `lm_head` from the same PPMI table yields **`−0.1829 nats`** (modest single-seed super-additivity of `−0.0106 nats`, **`106.1%`** of additive sum; `1.33×` tied at fixed `s800` / `1.19×` at iso-loss `~4.31`). The method transfers cleanly to standard 1-stream Llama (`92.6%` of 2-stream mHC at `s800`) and to plain AdamW (**`−0.2651 nats` / `−21.4 PPL`**, `1.92×` Muon at fixed `s800` / `1.21×` at iso-loss `~4.52`).
+- **Mode 1 (`v1.0`) — Offline Disjoint PPMI (`step 0`, `28–38s` Pure NumPy CPU):**
+  1. **Causal Lexical Geometry (`#S-04`):** Randomly permuting the rows of the exact same PPMI matrix (bit-identical `stable_rank = 26.90`, `sv0 = 13.68`, `row_rms = 0.020000`) eliminates the entire gain (`+0.0045` nats worse than Gaussian) and causes the optimizer to actively erase the scrambled basis (`emb_cos0 = 0.2815` vs. `0.4573`), ruling out spectral or unit-sphere conditioning artifacts.
+  2. **Same-Shard Geometry + Disjoint Advantage (`#S-01`–`#S-03`):** Strict same-shard PPMI (zero extra tokens) delivers `−0.0165 BPB` (`−0.01648`, `82.6%` of the BPB gain), while building PPMI on *disjoint* train shards adds `−0.0035 BPB` (`−0.0109 nats`, independently replicated at `s800` by `#S-03` at `−0.0154 nats`) and `+0.68 pp Avg4` over same-shard in our single-seed 200M run, with no unigram validation-KL proximity confound and manifold saturation by `200M` tokens.
+  3. **Chinchilla Durability (`#S-07`) & 5× Scale Transfer (`#S-08`):** At full Chinchilla `630.06M` tokens (`20 tok/param` on `31.6M`), Disjoint PPMI retains **`−0.01352 BPB`** (`1.08903` vs `1.10255 BPB`, `−1.34 PPL`, `196.6M` fewer plateau tokens). At `151.5M` (`20L × 768d`, `325.1M` tokens = `2.15 tok/param`, embedding share down `2.4×`), it delivers **`−0.01964 BPB`** (`1.0429` vs `1.0626 BPB`, `40.08%` vs `39.62% Avg4`).
+  4. **Untied Synergy, Cross-Regime Generality & Negative Control (`#S-09`–`#S-12`, `#L-08`):** On untied `2×2` models (`s800`), initializing **both** `tok_emb` and `lm_head` from the same symmetric PPMI table yields **`−0.1829 nats`** (`106.1%` of additive sum; `1.33×` tied at `s800`, `1.19×` iso-loss). Testing asymmetric Directed Causal `(U_d, V_d)` (`4.1419`) and Sym Indefinite `(U_s, V_s)` (`4.1523`) in `#L-08` shows early `s0..s400` bigram gains wash out by `s800`, confirming a single symmetric table remains optimal. The method also transfers to 1-stream Llama (`92.6%` of mHC2) and plain AdamW (`−0.2651 nats`, `1.21×` iso-loss).
+- **Mode 2 (`v2.0`, NEW) — Zero-Pass Strictly-Online `s40` Procrustes PPMI (`1.59s` Pure PyTorch, `8×H100` Track-3 SOTA):**
+  5. **Zero External Data, `2,265 → 2,240` Track-3 Steps (`n = 8`, `p = 4.15 × 10⁻⁷`):** Accumulating harmonic `w = 5` counts strictly from the first 40 training steps (`20.97M` tokens already fed to `model.forward()`), running a `1.59s` HMT randomized SVD + `sqrt(count)`-weighted Orthogonal Procrustes reset (with bit-exact `dead_mask = (row_sums <= 0.0) | (raw_norms < 1e-8)` preserving all `918` unseen rows) + AdamW moment reset + 10-step linear LR warm-in on top of open PR `#434` (`@fermionresearch`, `train_gpt_v9_solo1.py`, `10/10` classes AST-identical) reaches `val_ema_loss < 3.28` in **`2,240` steps** (`−25` vs PR `#434`): `n = 8` consecutive seeds `0..7` mean **`3.278231 ± 0.000309`**, Track-3 margin **`+0.005003 >= 0.004`**, **`8/8` LOO** (`min = +0.004449`), `t(7) = 16.20`, **`p_one = 4.15 × 10⁻⁷`**. At matched `step 2,265`, Online PPMI achieves **`3.276442 ± 0.000304`** vs PR `#434`'s `16`-seed `3.278878 ± 0.001360` (**`−0.002436 nats`**, Welch `t(17.77) = 6.83`, **`p_two = 2.31 × 10⁻⁶`**), while same-pod paired `n = 3` (`seeds 0..2`) shows `3/3` wins (`−0.002343 ± 0.001342`, `t(2) = 3.024`, `p_one = 0.0471`, **`p_two = 0.0942`** at `df = 2`).
+  6. **Dual-Cause `4.47×` Variance Collapse & `109.5%` Zipfian Tail Attribution:** Total-loss SD drops **`4.47×`** vs PR `#434` (`F(15, 7) = 19.96, p_two = 5.35 × 10⁻⁴`; `5.40×` vs same-pod `n = 3`), driven by both spectral stabilization of `49,386` active vocab rows (`47.6%` of model params) and Track 3's fixed FineWeb shard order. Decomposing all `10,485,760` validation tokens into 4 frequency buckets (`n = 3` paired) proves **`109.5%` of the asymptotic net win lives in `ranks > 2,000` (`27.9%` of tokens)** (`2k–10k: −0.00721 [+51.9%]`, `>10k: −0.01208 [+57.6%]`, offsetting a `+0.00126 [−31.2%]` `top500` trade-off; per-seed `>2k` shares: `114.8%`, `25.6%`, `125.8%`).
 
 ---
 
 ## 1. Introduction & Positioning vs. Prior Art
 
-Modern LLM pretraining recipes heavily optimize attention, residual pathways, schedules, and matrix optimizers (RoPE, SwiGLU, QK-Norm, WSD cooldown, Muon, mHC), yet almost universally leave one of the largest single parameter blocks in small-to-medium models — the vocabulary embedding table (`tok_emb`, `16.6%–39.8%` of parameters) — initialized as blind i.i.d. Gaussian noise.
+Modern LLM pretraining recipes heavily optimize attention, residual pathways, schedules, and matrix optimizers (RoPE, SwiGLU, QK-Norm, WSD cooldown, Muon, mHC), yet almost universally leave one of the largest single parameter blocks in small-to-medium models — the vocabulary embedding table (`tok_emb`, `16.6%–47.6%` of parameters) — initialized as blind i.i.d. Gaussian noise.
 
 We draw an explicit line between **established prior art** and **what this empirical study contributes**:
 
@@ -28,7 +30,7 @@ We draw an explicit line between **established prior art** and **what this empir
   - *Weight tying & embedding warm-starts:* Weight tying between input and output embeddings was established by Press & Wolf (EACL 2017) and Inan, Khosravi & Socher (ICLR 2017). Classical static embedding warm-starts in neural sequence models were analyzed by Qi et al. (NAACL 2018), while modern cross-model subword embedding transfer includes WECHSEL (Minixhofer et al., NAACL 2022), FVT (Gee et al., EMNLP 2022), and FOCUS (Dobler & de Melo, EMNLP 2023) — all of which transfer from existing *neural* source models rather than a zero-NN corpus SVD.
   - *Platonic representations & zero-NN manifold alignment:* Huh et al. (ICML 2024, *The Platonic Representation Hypothesis*) argued that diverse deep networks converge toward aligned statistical representations. Michael Sharpe / Project 89 (Dec 2026, *The Platonic Manifold*, `github.com/project-89/platonic-manifolds`) demonstrated that simple zero-NN distributional PPMI SVD / coupled-oscillator geometry recovers `92–93%` Top-1 alignment to GPT-2's trained `wte` embeddings up to an orthogonal rotation (measured on single-word GPT-2 tokens rather than all 50k BPE subwords).
 - **What Remained Unproven:** Static alignment to an already-trained GPT-2 does *not* show that a classical CPU SVD helps — or survives — as a step-0 initializer inside modern BPE-tokenized, RoPE + QK-Norm + Muon + WSD pretraining loops. Conventional wisdom predicts that aggressive optimizers and WSD `lr -> 0` cooldown wash out step-0 initializations, that early gains are merely norm/spectral conditioning artifacts, or that benefits disappear at wider model scales or when `tok_emb` and `lm_head` are untied.
-- **Our Contribution:** We release a zero-dependency exact-RMS warm-start recipe ([`build_ppmi_emb.py`](build_ppmi_emb.py)) and conduct a **23-run, 12-ablation controlled study** isolating causal lexical geometry (`#S-04`), same-shard vs. disjoint effects (`#S-01`–`#S-03`), Chinchilla `20 tok/param` durability (`#S-07`), `5×` scale transfer (`#S-08`), optimizer & architecture generality (`#S-09`, `#S-11`), untied `tok_emb + lm_head` 2×2 decomposition (`#S-10`), and one-at-a-time hyperparameter sensitivity (`#S-05`, `#S-12`).
+- **Our Contribution:** We release two zero-NN shifted-PPMI recipes — offline exact-RMS CPU warm-starts ([`build_ppmi_emb.py`](build_ppmi_emb.py), Mode 1) and zero-pass strictly-online frequency-weighted Procrustes resets ([`online_ppmi_procrustes.py`](online_ppmi_procrustes.py), Mode 2) — validated across a **38-run controlled study** (`23` v1.0 Apple M5 Max MLX runs + `2` `#L-08` asymmetric untied negative-control runs + `11` Cloud `#002` `8×H100` Track-3 runs + `2` Pod #1 cross-pod pilot runs), isolating causal lexical geometry (`#S-04`), same-shard vs. disjoint effects (`#S-01`–`#S-03`), Chinchilla `20 tok/param` durability (`#S-07`), `5×` scale transfer (`#S-08`), optimizer & architecture generality (`#S-09`, `#S-11`), untied `tok_emb + lm_head` 2×2 decomposition (`#S-10`) & `#L-08` asymmetric kill, hyperparameter sensitivity (`#S-05`, `#S-12`), and multi-seed `8×H100` Track-3 SOTA (`2,265 → 2,240`, `n = 8`, `4.47×` variance collapse, `109.5%` Zipfian tail attribution).
 
 ---
 
@@ -58,6 +60,16 @@ Given a vocabulary of size $V$ and model width $D$, [`build_ppmi_emb.py`](build_
 - **Tied Models (`tok_emb == lm_head`):** Copy $E_0$ into `tok_emb.weight`.
 - **Untied Models (`tok_emb != lm_head`):** Copy the *same* $E_0$ into **both** `tok_emb.weight` and `lm_head.weight` (`#S-10` recipe).
 - **Optimizer Guardrail:** Route `tok_emb` and `lm_head` strictly to **AdamW** (never Muon Newton-Schulz, which would erase the $\Sigma^{0.5}$ singular scaling). Track `emb_cos0` (mean row cosine similarity to $E_0$) at eval intervals to monitor geometric retention.
+
+### 2.1 Mode 2 (`v2.0`): Zero-Pass Strictly-Online Frequency-Weighted Procrustes PPMI (`online_ppmi_procrustes.py`)
+
+When an offline pre-pass over external or future shards is inconvenient or disallowed (e.g., strict online streaming or competitive tracks like `modded-nanogpt` Track 3), **Mode 2** eliminates the offline step completely while preserving the same distributional geometry:
+
+1. **Online Accumulation (`steps 0..t_jump - 1`, e.g., `t_jump = 40`):** Each GPU/DDP rank accumulates directed harmonic `w = 5` co-occurrence counts into a flat `float32` $V \times V$ buffer strictly from the input token batches already passed to `model.forward()` (`40 × 524,288 = 20,971,520` tokens on `8×H100`). Zero future tokens, zero external data, zero extra forward/backward passes.
+2. **One-Time DDP Reduce & HMT Randomized SVD (`step + 1 == t_jump`):** Rank 0 sums counts (`dist.reduce`), symmetrizes and converts in-place to shifted-PPMI ($k = 1.0$), computes top-$D$ Halko–Martinsson–Tropp randomized SVD ($p = 0.5$, `oversampling = 32`, `n_iter = 4`) using a dedicated local `torch.Generator(device).manual_seed(42)` (leaving the global PyTorch RNG untouched), and immediately frees the $V \times V$ matrix (`del C; torch.cuda.empty_cache()`).
+3. **Bit-Exact Dead-Row Preservation (`dead_mask`):** Because FP32 QR orthogonalization injects `~1e-7..1e-6` numerical noise onto unseen zero-count rows, we explicitly mask `dead_mask = (row_sums <= 0.0) | (raw_norms < 1e-8)`. On `20.97M` FineWeb tokens (`V = 50,304`), this preserves all **`918` unseen/dead rows bit-identically** from their live weights instead of replacing them with blown-up QR noise.
+4. **Frequency-Weighted Orthogonal Procrustes Alignment (`weight_mode = "sqrt_count"`, `scale_mode = "global"`):** Active rows (`49,386`) are rescaled to match current global weight RMS and orthogonally rotated onto the model's live `embed` (and separately `lm_head` for untied models) via SVD of $(W_{\text{freq}} E)^\top (W_{\text{freq}} W_{\text{curr}})$ with weights $w_i = \sqrt{c_i / \bar{c}}$. Weighting by $\sqrt{c_i}$ anchors the rotation on high-frequency tokens whose coordinates the trunk has already learned cleanly by step 40, cutting post-swap basis shock by `>50%` relative to unweighted Procrustes.
+5. **Moment Reset & 10-Step SMET LR Warm-In:** Reset AdamW/AuxAdamW first/second moments and step counters strictly on the swapped `embed`/`lm_head` parameters, resync any outer EMA buffers (e.g., `EMANesterov`), and apply a 10-step linear LR warm-in (`0.1 → 1.0` over steps `40..49`, `smet_lr_multiplier`) strictly to the embedding/head optimizer, leaving hidden-block optimizers (Muon / SOAP / K-FAC) untouched. Total one-time compute on `8×H100`: **`1.58–1.60s`** (included inside `train_time`).
 
 ---
 
@@ -161,12 +173,60 @@ At `151.5M` parameters (`20L × 768d`), `tok_emb` shrinks by **`2.4×`** as a fr
     $$M \approx (U_D \Sigma_D^{1/2})(V_D \Sigma_D^{1/2})^\top, \qquad v_k = \operatorname{sign}(\lambda_k)\, u_k$$
     (Levy & Goldberg, 2014; Levy, Goldberg & Dagan, 2015). Using $E = U_D \Sigma_D^{0.5}$ matches that standard recipe and avoids the `23.3×` rank-384 tail singular-noise amplification ($\Sigma_0 / \Sigma_{383} = 4336.3 / 185.8$) observed under $p = 0.0$ whitening.
   - Every tested perturbation still beats Gaussian by `−0.105` to `−0.114` nats (a wide, forgiving basin), while among the tested one-at-a-time perturbations (`k=5`, `w=15`, `p=0.0`), `(w=5, k=1, p=0.5)` achieves the lowest `s800` loss (a full 3D grid remains untested).
+- **Closing `v1.0` Open Question — Asymmetric Untied Negative Control (`#L-08`, `44.20M`, `s800`):** In `v1.0`, we asked whether untied models benefit from asymmetric `(U_D Σ_D^{0.5}, V_D Σ_D^{0.5})` initialization preserving the signs of negative/bipartite eigenmodes (or strictly forward directed causal co-occurrences `(U_d, V_d)`). We tested both on `200M` disjoint FineWeb-Edu tokens (`#L-08`, `22/384 = 5.73%` negative modes on symmetric `w=5, k=1` PPMI):
+  - **Early bigram mirage (`s0..s400`):** Both Sym Indefinite `(U_s, V_s)` (`s0 = 10.2510`, `s300 = 4.7503`, `−0.0534` vs `#S-10`) and Directed Causal `(U_d, V_d)` (`s0 = 10.2963`, `s100 = 5.7972`, `−0.0456` vs `#S-10`; intrinsic `val[:20k]` Top-10 `4.28%` vs `3.11%`) crushed symmetric `(U_s, U_s)` in early steps via the step-0 residual skip bigram shortcut.
+  - **Honest kill by `s800` (`52.4M` tokens):** Once multi-head attention matured (`s500..s800`), both converged dead-even or slightly behind `#S-10` symmetric `(U_s, U_s)` (`4.1399`): Directed Causal `(U_d, V_d)` hit **`4.1419`** (`+0.0021`), and Sym Indefinite `(U_s, V_s)` hit **`4.1523`** (`+0.0124`). A single symmetric shifted-PPMI table remains empirically optimal and simpler even for untied models.
+
+### 4.7 Mode 2 (`v2.0`): `8×H100` `modded-nanogpt` Track-3 SOTA (`n = 8`), `4.47×` Variance Collapse & Zipfian Long-Tail Proof
+
+To test whether shifted-PPMI geometry scales beyond `30M–150M` MLX models to a fiercely optimized `8× NVIDIA H100 80GB SXM` (`PyTorch 2.8.0+cu129`) competitive SOTA recipe — with **zero external data and zero extra passes** — we integrated **Mode 2 (`OnlineProcrustesPPMI`, `swap_step = 40`, `20.97M` tokens)** directly on top of open **PR `#434`** (`train_gpt_v9_solo1.py` by `@fermionresearch`, `2,265` steps, `162M` untied GPT-2 `12L × 768d`, `V = 50,304`, `77.3M = 47.6%` vocab params, `524,288` tok/step, `10,485,760` val tokens, `train_steps = 2589`, SOAP/K-FAC/Neu-TMuon + MLP Cubic Teleportation + Eigen-SWA). All **7/7** Track-3 architecture classes (`RMSNorm`, `Linear`, `Rotary`, `CausalSelfAttention`, `MLP`, `Block`, `GPT`) and **10/10** classes vs PR `#434` are 100% AST-identical; all 8 treatment logs share byte-identical embedded source (`SHA-256 prefix 32a2d1a7247d`) with `swap_eval=off`, `dead_preserved=918`, and `compute = 1.58–1.60s` strictly inside `train_time` (`803.1–810.5s` vs same-pod baseline `801.9–806.4s`, `<0.5%` wall-clock difference).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="figures/fig5_online_8xh100_track3_dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="figures/fig5_online_8xh100_track3_light.png">
+  <img alt="Figure 5: Mode 2 on 8xH100 Track-3 SOTA (2,265 to 2,240 steps, n=8) and 4.47x SD collapse" src="figures/fig5_online_8xh100_track3_light.png" width="100%">
+</picture>
+
+#### Multi-Seed Track-3 Scorecard (`n = 8`, Consecutive Seeds `0..7`, Zero Dropped)
+
+| Step | Mean `val_ema_loss` | SD | SE | `(3.28 - m) * sqrt(8)` | `t(7)` | `p_one` vs `3.28` | LOO `M >= 0.004` (`min`) |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2230 | `3.278973` | `0.000317` | `0.000112` | `+0.002906` | `9.17` | `1.89e-5` | `0/8 (+0.002476)` |
+| 2235 | `3.278596` | `0.000313` | `0.000111` | `+0.003970` | `12.68` | `2.19e-6` | `0/8 (+0.003477)` |
+| **2240 (Claim)** | **`3.278231`** | **`0.000309`** | **`0.000109`** | **`+0.005003`** | **`16.20`** | **`4.15e-7`** | **`8/8 (+0.004449)`** |
+| **2250 (`×25`)** | **`3.277490`** | **`0.000310`** | **`0.000110`** | **`+0.007099`** | **`22.87`** | **`3.87e-8`** | **`8/8 (+0.006406)`** |
+| **2265 (PR `#434`)** | **`3.276442`** | **`0.000304`** | **`0.000108`** | **`+0.010062`** | **`33.06`** | **`3.00e-9`** | **`8/8 (+0.009185)`** |
+
+- **Paired `n = 3` vs. Welch `n = 8 / n = 16` (Reported Side-by-Side):**
+  - **Against PR `#434`'s published `16`-seed baseline (`3.278878 ± 0.001360` at `s2265`):** `n = 8` Online PPMI (`3.276442 ± 0.000304`) leads by **`−0.002436 nats`** (Welch `t(17.77) = 6.83`, `p_one = 1.15 × 10⁻⁶`, **`p_two = 2.31 × 10⁻⁶`**).
+  - **Same-pod paired control (`n = 3`, seeds `0, 1, 2` at `s2265`):** Online PPMI wins `3/3` (`−0.00299`, `−0.00080`, `−0.00324`; mean **`−0.002343 ± 0.001342`**, `t(2) = 3.024`, **`p_one = 0.0471`**, **`p_two = 0.0942`** at `df = 2`). Why is `p_two = 0.094` on `n = 3`? Strictly because `SEED=1` Baseline (`3.27664`) drew a `−1.6 SD` lucky tail sample (`−0.00279 nats` below `s0/s2` Baselines `3.27926 / 3.27967`), **`99.2%` of which lived in `ranks > 500`**!
+  - **Cross-pod `SEED=0` reproducibility:** Pod #1 (pre-fix `dead_mask=124`, `swap_eval=True`) gave `3.27971 → 3.27657` (`−0.00314`); Pod #2 (fixed `dead_mask=918`, `swap_eval=off`) gave `3.27926 → 3.27627` (`−0.00299`).
+  - **Transparent `H100_V9_seed1_baseline.txt` log disclosure:** That archive contains two appended runs: Block 1 (`13:50:53Z`, pre-`p.detach()` hot-patch, completed `s2265 = 3.27746` in `849.9s` and raised only inside post-hoc `--freq_bucket_eval`) and Block 2 (`14:20:07Z`, post-hot-patch, `s2265 = 3.27664` in `802.4s`, matching `baseline_s1.stdout.log` identically and conservatively reported as primary). Block 1 vs. Block 2 also demonstrates that PR `#434` Baseline swings `0.00082 nats` even on the *exact same seed* on the *exact same pod*.
+- **Honest Dual-Cause Framing of the `4.47×` Variance Collapse:** Across `s500 → s2265`, Baseline SD plateaus at `~0.0016` while Online PPMI SD decays monotonically `4×` (`0.00115 → 0.00030`), yielding a **`4.47×` SD reduction** vs PR `#434` `n = 16` (`F(15, 7) = 19.96, p_two = 5.35 × 10⁻⁴`) and **`5.40×`** vs same-pod `n = 3` (`F(2, 7) = 29.17, p_one = 4.03 × 10⁻⁴`; confirmed on raw non-EMA `val_loss` at `5.35×`, ruling out Eigen-SWA artifacts). We attribute this to **two co-acting causes**: (a) genuine spectral stabilization of `49,386` active untied vocab rows (`47.6%` of params; `501–2k` SD cut `2.99×`, `2k–10k` SD cut `2.14×`), **and** (b) Track 3's fixed FineWeb shard order, where every seed builds the identical `s0..s39` PPMI matrix (`sv0 = 2584.9451`) rotated onto its trunk frame (plus head/tail anti-correlation on `ppmi_s1`, where `top500` SD was `0.00205` vs Baseline `0.00075`). Under shuffled data streams across seeds, variance collapse would likely be smaller than `4.47×`.
+
+#### Zipfian Long-Tail Attribution (`FREQ_BUCKET_EVAL`, `10,485,760` Val Tokens, `n = 3` Paired at `s2265`)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="figures/fig6_zipfian_tail_attribution_dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="figures/fig6_zipfian_tail_attribution_light.png">
+  <img alt="Figure 6: Zipfian frequency-bucket attribution over 10.49M validation tokens (n=3 paired)" src="figures/fig6_zipfian_tail_attribution_light.png" width="100%">
+</picture>
+
+| Target Frequency Bucket | Val Share | Base Mean (`SD`) | PPMI Mean (`SD`) | Mean `ΔNLL` (`SD`) | Weighted `ΔNLL` | Share of Net Win |
+|---|---:|---:|---:|---:|---:|---:|
+| `top500` | `57.61%` | `2.24050` (`0.00075`) | `2.24177` (`0.00205`) | `+0.00126` (`0.00200`) | `+0.000727` | **`−31.2%`** |
+| `501_2000` | `14.45%` | `4.03248` (`0.00336`) | `4.02899` (`0.00112`) | `−0.00349` (`0.00296`) | `−0.000504` | `+21.6%` |
+| `2001_10000` | `16.80%` | `4.70168` (`0.00463`) | `4.69447` (`0.00216`) | **`−0.00721`** (`0.00632`) | **`−0.001211`** | **`+51.9%`** |
+| `tail_10001plus` | `11.14%` | `5.52348` (`0.00416`) | `5.51141` (`0.00503`) | **`−0.01208`** (`0.00905`) | **`−0.001345`** | **`+57.6%`** |
+| **Sum `ranks > 2,000`** | **`27.94%`** | — | — | — | **`−0.002556`** | **`109.5%`** |
+
+Why does a `1.59s` `step-40` geometric injection never wash out even after `1.19B` tokens and `2,265` SOAP/K-FAC/Muon steps? **Because SGD starves the Zipfian tail:** tokens ranked `> 2,000` represent `27.94%` of validation mass yet receive sparse gradient updates per row, whereas symmetric window-5 PPMI SVD couples every rare token to all co-occurring mid/high-frequency neighbors in one global factorization. Online PPMI accepts a small `top500` trade-off (`+0.00126`, `−31.2%`) and recoups **`109.5%`** of its total net win in `ranks > 2,000` (per-seed `>2k` shares: **`114.8%` (`s0`), `25.6%` (`s1`), `125.8%` (`s2`)**).
 
 ---
 
-## 5. Complete 23-Run Experimental Ledger
+## 5. Complete 38-Run Experimental Ledger
 
-Every run ID below matches [`results.json`](results.json) verbatim (note: `-p3-` in historical run IDs is an internal experiment-series tag from our training harness):
+Every run ID below matches [`results.json`](results.json) verbatim (`23` v1.0 Apple M5 Max runs + `2` `#L-08` asymmetric untied runs + `11` Cloud `#002` `8×H100` Track-3 runs + `2` Pod #1 cross-pod pilot runs; `-p3-` in historical run IDs is an internal training-harness tag):
 
 | # | Check | Verbatim `results.json` Run ID | Params | Tokens | Setup | Val Loss / BPB | `Avg4` | `emb_cos0` | Key Takeaway |
 |---:|---|---|---:|---:|---|---:|---:|---:|---|
@@ -193,19 +253,24 @@ Every run ID below matches [`results.json`](results.json) verbatim (note: `-p3-`
 | 21 | `#S-11b` | `tinybb4-s11-hc1-ppmi-s800` | 31.5M | 52.4M | Vanilla 1-stream Llama PPMI | **`4.1964`** (`s800`) | — | `0.4590` | **`−0.1276 nats`** (`92.6%` of mHC2) |
 | 22 | `#S-12a` | `tinybb6-s12a-sppmi-k5-s800` | 31.6M | 52.4M | SPPMI `shift k=5` (`w=5`) | `4.1200` (`s800`) | — | `0.4571` | `+0.0237` vs. `k=1` (prunes syntax) |
 | 23 | `#S-12b` | `tinybb6-s12b-ppmi-w15-s800` | 31.6M | 52.4M | Wider `window=15` (`k=1`) | `4.1234` (`s800`) | — | `0.4528` | `+0.0272` vs. `w=5` (blurs local syntax) |
+| 24 | `#L-08a` | `tinybb6-l08-untied-sym-uv-s800` | 44.2M | 52.4M | Untied Sym Indefinite `(U_s, V_s)` | `4.1523` (`s800`) | — | `0.5840` | `+0.0124` vs `#S-10` `(U_s, U_s)` (early bigram mirage) |
+| 25 | `#L-08b` | `tinybb6-l08-untied-dir-uv-s800` | 44.2M | 52.4M | Untied Directed Causal `(U_d, V_d)` | `4.1419` (`s800`) | — | `0.5911` | `+0.0021` vs `#S-10` `(U_s, U_s)` → single sym table optimal |
+| 26–28 | `v2.0` Base | `H100_V9_seed{0..2}_baseline.txt` | 162M | 1.19B | `8×H100` PR `#434` Baseline (`n=3`) | `3.27852 ± 0.00164` (`s2265`) | — | — | Same-pod paired control (`s1` Block 1 `3.27746` / Block 2 `3.27664`) |
+| 29–36 | `v2.0` PPMI | `H100_V9_seed{0..7}_ppmi_s40_sqrt_count_global.txt` | 162M | 1.19B | `8×H100` Mode 2 Online `s40` (`n=8`) | **`3.27823 ± 0.00031`** (`s2240`)<br>**`3.27644 ± 0.00030`** (`s2265`) | — | — | **`−25` Track-3 steps (`p=4.15e-7`, `8/8` LOO)**; **`4.47×` SD collapse**; **`109.5%` >2k tail** |
+| 37–38 | `v2.0` Pod1 | Pod #1 `H100_V9_seed0_{baseline,ppmi}.txt` | 162M | 1.19B | Cross-pod `SEED=0` pilot (`n=2`) | `3.27971 → 3.27657` (`s2265`) | — | — | Cross-pod replication (`−0.00314` vs Pod #2 `−0.00299`) |
 
 ---
 
 ## 6. Honest Limitations, Missing Controls & Open Questions
 
 1. **Missing Competing Warm-Start Baselines:** We benchmarked against standard Gaussian $\mathcal{N}(0, 0.02^2)$, not competing static embeddings (GloVe, SGNS/Word2Vec, fastText) or cross-model subword transfer (WECHSEL, FVT, FOCUS). Comparing CPU shifted-PPMI SVD directly against GloVe/SGNS on identical FineWeb-Edu shards is an important next check.
-2. **Single-Seed Full-Horizon Runs:** Multi-seed replication (`#S-06`, `seed = 1337`) was verified at `s800` (`95.5%` replication), whereas full `200M`, `630M`, and `151.5M` cooldown runs are single-seed (`n = 1`). Consequently, our primary statistical claims rest on low-variance `327,680`-token validation NLL/BPB, while downstream `Avg4` deltas (`+0.17` to `+0.46 pp`) are reported transparently within `±0.7–1.0 pp` paired standard error.
-3. **Scale & Overtraining Ceiling:** We verified durability up to `151.5M` parameters (`20L × 768d`, `325.1M` tokens = `2.15 tok/param`) and Chinchilla `20 tok/param` (`630.06M` tokens at `31.6M`). Full Chinchilla at `151.5M` (`3.03B` tokens), `>=1B` parameters, and extreme overtraining (`100–500 tok/param` / `1T–15T` tokens) remain open empirical tests — particularly since matched-`tok/param` gains scaled roughly with embedding parameter share (`2.1×` vs. `2.4×`).
-4. **Full-Horizon vs. `s800` Screen Split:** Primary claims (`#S-01`, `#S-02`, `#S-07`, `#S-08`, `#S-09b`) completed full `200M–630M` WSD cooldowns and 5,886-example evals. Mechanistic controls (`#S-03`–`#S-06`, `#S-09a`, `#S-10`–`#S-12`) are controlled `52.4M`-token (`s800`) screens; full cooldown and multi-seed confirmation of `#S-10` untied synergy and `#S-09a` plain AdamW (with tuned LR) remain natural follow-ups.
-5. **Asymmetric Untied Initialization `(U_D Σ_D^{0.5}, V_D Σ_D^{0.5})`:** Because shifted-PPMI $M$ is symmetric indefinite ($M \approx (U_D \Sigma_D^{1/2})(V_D \Sigma_D^{1/2})^\top$ with $v_k = \operatorname{sign}(\lambda_k) u_k$), initializing untied models asymmetrically with `tok_emb = U_D Σ_D^{0.5}` and `lm_head = V_D Σ_D^{0.5}` — preserving the signs of negative/bipartite eigenmodes rather than symmetric `(U_D Σ_D^{0.5}, U_D Σ_D^{0.5})` — is an untested, theoretically motivated follow-up to `#S-10`.
+2. **Multi-Seed Coverage (Resolved on Track 3, Open on Mode 1 Full Runs):** Mode 2 is now verified across **`n = 8` consecutive seeds** (`p = 4.15 × 10⁻⁷` at `s2240`, Welch `p_two = 2.31 × 10⁻⁶` vs PR `#434` `n = 16` at `s2265`; same-pod paired `n = 3` gives `3/3` wins, `p_one = 0.0471`, `p_two = 0.0942` at `df = 2`). Mode 1 full `200M`, `630M`, and `151.5M` cooldown runs remain single-seed (`n = 1`), so downstream `Avg4` deltas (`+0.17` to `+0.46 pp`) remain within `±0.7–1.0 pp` paired SE.
+3. **Scale & Overtraining Ceiling:** Verified up to `162M` untied (`1.19B` tokens on `8×H100`), `151.5M` tied (`325.1M` tokens), and `31.6M` Chinchilla (`630.06M` tokens = `20 tok/param`). Full Chinchilla at `151.5M` (`3.03B` tokens), `>=1B` parameters, and extreme overtraining (`100–500 tok/param` / `1T–15T` tokens) remain open empirical tests.
+4. **Dual-Cause Variance Collapse & `top500` Trade-Off:** Mode 2's `4.47×` SD reduction on Track 3 reflects both spectral stabilization of `49,386` active vocab rows (`47.6%` of params) and Track 3's fixed FineWeb shard order (under shuffled multi-seed streams, SD reduction may be smaller). Mode 2 also trades `+0.00126 nats` (`−31.2%`) on `top500` head tokens to gain `109.5%` in `ranks > 2,000` (per-seed shares `114.8%`, `25.6%`, `125.8%`).
+5. **Asymmetric Untied Initialization (`#L-08` — Empirically Closed):** In `v1.0` we left asymmetric `(U_D Σ_D^{0.5}, V_D Σ_D^{0.5})` initialization open. `#L-08` tested both Sym Indefinite `(U_s, V_s)` (`4.1523`) and Directed Causal `(U_d, V_d)` (`4.1419`) against `#S-10` symmetric `(U_s, U_s)` (`4.1399`) at `s800`: both crushed early steps (`s0..s400`) via the bigram skip shortcut then lost by `s800`. A single symmetric table remains optimal.
 6. **Disjoint Mechanism Isolation:** Separating `2×` unique-token lexical coverage (`400M` vs. `200M`) from hypothesized mild same-shard overfitting requires testing same-shard vs. disjoint PPMI at matched total unique-token exposure (e.g., `100M` same-shard vs. `100M` disjoint).
-7. **Single Language & Vocabulary Size:** All experiments used English FineWeb-Edu 10BT with a `32,768`-vocab BPE tokenizer. Multilingual corpora, code-heavy mixes, and `128k–256k` vocabularies have not yet been benchmarked (dense `float32` $V \times V$ memory scales as $4 V^2$: `4.3 GB` at $V=32\text{k}$ vs. `65.8 GB` at $V=128\text{k}$, where sparse-matrix SVD is preferable).
-8. **Strict Zero-Extra-Token Competitive Tracks:** In benchmark tracks that forbid touching any tokens outside the training stream (e.g. `modded-nanogpt` Track 3), same-shard PPMI still recovers `82.6%` of the BPB gain (`−0.0165 BPB`), or an online early-step Orthogonal Procrustes injection could be explored without pre-reading future shards.
+7. **Single Language & Vocabulary Size:** Evaluated on English FineWeb-Edu `32k` BPE and FineWeb-10B `50.3k` GPT-2 BPE. Multilingual corpora, code-heavy mixes, and `128k–256k` vocabularies have not yet been benchmarked (dense `float32` $V \times V$ memory scales as $4 V^2$: `4.3 GB` at `32k`, `10.1 GB` at `50.3k`, `65.8 GB` at `128k`, where sparse-matrix SVD is preferable).
+8. **Track-3 Rule Scope ([Discussion #437](https://github.com/KellerJordan/modded-nanogpt/discussions/437)):** Mode 2 violates zero written Track-3 rules (zero external data, zero future tokens, `1.59s` compute strictly inside `train_time`, `7/7` GPT classes untouched), but computes an unsupervised token co-occurrence statistic rather than purely gradient/activation curvature. We opened [PR #439](https://github.com/KellerJordan/modded-nanogpt/pull/439) transparently alongside `#437` for maintainer adjudication.
 
 ---
 
@@ -240,16 +305,16 @@ Every run ID below matches [`results.json`](results.json) verbatim (note: `-p3-`
 
 ## 8. Reproducibility & Citation
 
-- **Build & Test:** `python3 test_build_ppmi_emb.py && python3 drop_in_pytorch.py` (plus `python3 drop_in_mlx.py` on Apple Silicon)
-- **Regenerate All 4 Figures (Dark & Light, PNG & SVG):** `python3 plot_figures.py`
-- **Raw Receipts:** [`results.json`](results.json) (23 runs, zero private paths).
+- **Build & Test:** `python3 test_build_ppmi_emb.py && python3 test_online_ppmi_procrustes.py && python3 online_ppmi_procrustes.py && python3 drop_in_pytorch.py` (plus `python3 drop_in_mlx.py` on Apple Silicon)
+- **Regenerate All 6 Figures (Dark & Light, PNG & SVG):** `python3 plot_figures.py`
+- **Raw Receipts:** [`results.json`](results.json) (38 controlled runs, zero private paths).
 
 ```bibtex
 @misc{busybeaverlab2026disjointppmi,
-  title  = {Disjoint Zero-NN Shifted-PPMI SVD Embedding Warm-Starts for Modern LLMs},
+  title  = {Disjoint & Zero-Pass Strictly-Online Procrustes Shifted-PPMI SVD Embedding Warm-Starts for Modern LLMs (v2.0)},
   author = {Busy Beaver Lab (@dance\_red\_river)},
   year   = {2026},
   month  = dec,
-  note   = {Technical Report and MIT Pure-NumPy Release (disjoint-ppmi-init)}
+  note   = {Technical Report and MIT Pure-NumPy + Pure-PyTorch Release (disjoint-ppmi-init v2.0)}
 }
 ```

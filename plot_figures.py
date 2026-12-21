@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Deterministic publication figure generator for Disjoint Shifted-PPMI SVD Warm-Starts.
+"""Deterministic publication figure generator for Disjoint & Online Shifted-PPMI SVD Warm-Starts.
 
-Reads strictly from `results.json` (zero hardcoded duplicate numbers) and renders all 4
+Reads strictly from `results.json` (zero hardcoded duplicate numbers) and renders all 6
 2-panel publication figures in both GitHub-dark (`#0d1117`) and paper-light (`#ffffff`)
 themes as 300 DPI PNG + vector SVG under `figures/`.
 
@@ -675,6 +675,280 @@ def plot_fig4(data: dict[str, Any], theme_name: str) -> None:
     _save_dual(fig, "fig4_untied_2x2_and_sensitivity", theme_name)
 
 
+def plot_fig5(data: dict[str, Any], theme_name: str) -> None:
+    """Fig 5: 8xH100 Track-3 Trajectory (n=8 Online PPMI vs PR #434) & 4.47x Variance Collapse."""
+    t = THEMES[theme_name]
+    v2 = data["v2_online_8xh100_track3"]
+    traj = [r for r in v2["trajectory_summary"] if int(r["step"]) >= 1000]
+
+    steps = np.array([int(r["step"]) for r in traj], dtype=float)
+    p8_m = np.array([float(r["ppmi_n8_ema_mean"]) for r in traj])
+    p8_s = np.array([float(r["ppmi_n8_ema_sd"]) for r in traj])
+    b3_m = np.array([float(r["base_n3_ema_mean"]) for r in traj])
+    b3_s = np.array([float(r["base_n3_ema_sd"]) for r in traj])
+
+    s2240 = v2["track3_step_stats_n8"]["s2240"]
+    s2265 = v2["track3_step_stats_n8"]["s2265"]
+    cmp = v2["comparison_s2265"]
+    vs434 = cmp["vs_pr434_n16"]
+    pr434 = v2["pr434_published_reference"]
+
+    b3_pts = [float(r["s2265_ema"]) for r in v2["per_seed_baseline_n3"]]
+    p8_pts = [float(r["s2265_ema"]) for r in v2["per_seed_ppmi_n8"]]
+
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(14.8, 5.5), gridspec_kw={"width_ratios": [1.18, 0.92], "wspace": 0.25}
+    )
+    _apply_theme(fig, [ax1, ax2], t)
+
+    # Panel A: Full late trajectory (s1000..s2265) + zoomed finish inset
+    ax1.plot(steps, b3_m, color=t["gray"], linewidth=2.1, linestyle="--", label="Same-Pod PR #434 Baseline (n=3, mean ± 1 SD)")
+    ax1.fill_between(steps, b3_m - b3_s, b3_m + b3_s, color=t["gray"], alpha=0.22)
+    ax1.plot(steps, p8_m, color=t["green"], linewidth=2.4, label="Online s40 Procrustes PPMI (n=8, mean ± 1 SD)")
+    ax1.fill_between(steps, p8_m - p8_s, p8_m + p8_s, color=t["green"], alpha=0.26)
+    ax1.axhline(3.28, color=t["yellow"], linestyle=":", linewidth=1.3, label="Track-3 Target (3.28000)")
+
+    ax1.set_xlim(980, 2295)
+    ax1.set_ylim(3.268, 3.575)
+    ax1.set_xlabel("Training Step (524,288 tok/step, 8xH100 SXM)", fontsize=9.5, fontweight="bold")
+    ax1.set_ylabel("Validation EMA Loss (nats, 10.49M val tok)", fontsize=9.5, fontweight="bold")
+    ax1.set_title("A. Late-Training Asymptotic Floor & Finish-Line Zoom", fontsize=10.7, fontweight="bold", pad=12)
+    ax1.legend(loc="upper right", frameon=True, facecolor=t["box_bg"], edgecolor=t["spine"], labelcolor=t["text"], fontsize=8.0)
+
+    # Zoom inset: s2200..s2265 (positioned cleanly in open upper-right space with zero curve overlap)
+    axins = ax1.inset_axes([0.48, 0.48, 0.49, 0.35])
+    axins.set_facecolor(t["box_bg"])
+    for side in ("top", "right", "bottom", "left"):
+        axins.spines[side].set_color(t["cyan"])
+        axins.spines[side].set_linewidth(1.0)
+    axins.tick_params(colors=t["text"], labelsize=7.5)
+    axins.grid(axis="y", color=t["grid"], linestyle="--", linewidth=0.6, alpha=0.8)
+
+    zmask = steps >= 2200
+    axins.plot(steps[zmask], b3_m[zmask], color=t["gray"], linewidth=1.8, linestyle="--")
+    axins.fill_between(steps[zmask], (b3_m - b3_s)[zmask], (b3_m + b3_s)[zmask], color=t["gray"], alpha=0.22)
+    axins.plot(steps[zmask], p8_m[zmask], color=t["green"], linewidth=2.2, marker="o", markersize=2.5)
+    axins.fill_between(steps[zmask], (p8_m - p8_s)[zmask], (p8_m + p8_s)[zmask], color=t["green"], alpha=0.28)
+    axins.axhline(3.28, color=t["yellow"], linestyle=":", linewidth=1.2)
+    axins.axvline(2240, color=t["green"], linestyle="-.", linewidth=1.1, alpha=0.9)
+    axins.axvline(2265, color=t["coral"], linestyle=":", linewidth=1.1, alpha=0.85)
+
+    axins.annotate(
+        f"Step 2,240 PASS (-25 vs #434)\n{s2240['mean']:.5f} ± {s2240['sd']:.5f}\nM={s2240['track3_margin']:+.5f}, 8/8 LOO, p={s2240['p_one']:.2e}",
+        xy=(2240, s2240["mean"]),
+        xytext=(2202, 3.2751),
+        fontsize=6.7,
+        fontweight="bold",
+        color=t["green"],
+        bbox=dict(boxstyle="round,pad=0.22", facecolor=t["panel"], edgecolor=t["green"], lw=0.8),
+        arrowprops=dict(arrowstyle="->", color=t["green"], lw=1.0),
+    )
+    axins.set_xlim(2198, 2268)
+    axins.set_ylim(3.2745, 3.2840)
+    axins.set_title("Finish-Line Zoom (s2200 -> s2265)", fontsize=8.0, fontweight="bold", color=t["cyan"], pad=3)
+
+    # Panel B: Matched step 2,265 seed-by-seed strip plot + SD collapse
+    x_pos = [0.0, 1.0, 2.0]
+    ax2.axhline(3.28, color=t["yellow"], linestyle=":", linewidth=1.3, zorder=1)
+    ax2.text(2.43, 3.28008, "3.28 target", ha="right", va="bottom", fontsize=7.8, color=t["yellow"], fontweight="bold")
+
+    # Group 0: PR #434 published n=16 (mean ± 1 SD box + whisker)
+    pr_m = float(pr434["mean_val_ema_loss_s2265"])
+    pr_s = float(pr434["sd_val_ema_loss_s2265"])
+    ax2.bar(0.0, 2 * pr_s, bottom=pr_m - pr_s, width=0.34, color=t["blue"], alpha=0.20, edgecolor=t["blue"], lw=1.2, zorder=2)
+    ax2.errorbar(0.0, pr_m, yerr=pr_s, fmt="D", color=t["blue"], markersize=6.5, capsize=6, elinewidth=1.8, zorder=4)
+    ax2.text(0.0, pr_m + pr_s + 0.00018, f"{pr_m:.5f}\n±{pr_s:.5f}", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=t["blue"])
+
+    # Group 1: Same-pod baseline n=3
+    b3_mean = float(cmp["base_n3_ema_mean"])
+    b3_sd = float(cmp["base_n3_ema_sd"])
+    ax2.bar(1.0, 2 * b3_sd, bottom=b3_mean - b3_sd, width=0.34, color=t["gray"], alpha=0.18, edgecolor=t["gray"], lw=1.1, zorder=2)
+    ax2.errorbar(1.0, b3_mean, yerr=b3_sd, fmt="_", color=t["text"], markersize=14, capsize=6, elinewidth=1.6, zorder=3)
+    b3_jit = [-0.07, 0.0, 0.07]
+    for sd_idx, (xj, yv) in enumerate(zip(b3_jit, b3_pts)):
+        ax2.scatter(1.0 + xj, yv, color=t["coral"] if sd_idx == 1 else t["gray"], s=48, edgecolor=t["bg"], linewidth=0.8, zorder=5)
+    ax2.annotate(
+        f"s1 ({b3_pts[1]:.5f})\n-1.6 SD tail luck",
+        xy=(1.0, b3_pts[1]),
+        xytext=(1.18, b3_pts[1] - 0.00070),
+        fontsize=7.4,
+        fontweight="bold",
+        color=t["coral"],
+        arrowprops=dict(arrowstyle="->", color=t["coral"], lw=0.9),
+    )
+    ax2.text(1.0, b3_mean + b3_sd + 0.00018, f"{b3_mean:.5f}\n±{b3_sd:.5f}", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=t["text"])
+
+    # Group 2: Online PPMI n=8
+    p8_mean = float(cmp["ppmi_n8_ema_mean"])
+    p8_sd = float(cmp["ppmi_n8_ema_sd"])
+    ax2.bar(2.0, 2 * p8_sd, bottom=p8_mean - p8_sd, width=0.34, color=t["green"], alpha=0.25, edgecolor=t["green"], lw=1.3, zorder=2)
+    ax2.errorbar(2.0, p8_mean, yerr=p8_sd, fmt="_", color=t["green"], markersize=14, capsize=6, elinewidth=2.0, zorder=4)
+    p8_jit = np.linspace(-0.12, 0.12, len(p8_pts))
+    ax2.scatter(2.0 + p8_jit, sorted(p8_pts), color=t["green"], s=42, edgecolor=t["bg"], linewidth=0.7, zorder=5)
+    ax2.text(2.0, p8_mean + p8_sd + 0.00038, f"{p8_mean:.5f}\n±{p8_sd:.5f}\n(8/8 seeds)", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=t["green"])
+
+    ax2.set_xticks(x_pos)
+    ax2.set_xticklabels(
+        ["PR #434 Published\n(n=16)", "Same-Pod Baseline\n(n=3, s0-s2)", "Online PPMI s40\n(n=8, s0-s7)"],
+        fontsize=8.6,
+        fontweight="bold",
+    )
+    ax2.set_xlim(-0.48, 2.52)
+    ax2.set_ylim(3.2744, 3.2816)
+    ax2.set_ylabel("Matched Step 2,265 val_ema_loss (nats)", fontsize=9.5, fontweight="bold")
+    ax2.set_title(f"B. Matched Step 2,265 & {vs434['sd_reduction_factor']:.2f}x SD Collapse", fontsize=10.7, fontweight="bold", pad=12)
+
+    stat_box = (
+        f"vs PR #434 (n=16): {vs434['delta_nats']:+.5f} nats (Welch t={vs434['welch_t']:.2f}, p_two={vs434['p_two']:.2e})\n"
+        f"Variance ratio: F(15,7)={vs434['variance_ratio_F']:.2f} (p_two={vs434['F_p_two']:.2e}) | {vs434['sd_reduction_factor']:.2f}x tighter SD\n"
+        f"Dual cause: spectral stabilization (47.6% vocab) + fixed Track-3 shard order"
+    )
+    ax2.text(
+        0.50,
+        -0.23,
+        stat_box,
+        transform=ax2.transAxes,
+        ha="center",
+        va="center",
+        fontsize=7.3,
+        color=t["text"],
+        bbox=dict(boxstyle="round,pad=0.38", facecolor=t["box_bg"], edgecolor=t["green"], lw=0.95),
+    )
+
+    fig.suptitle(
+        "Mode 2 (8xH100 Track-3 SOTA, 162M Untied): 2,265 -> 2,240 Steps (n=8) & 4.47x Variance Collapse",
+        fontsize=12.8,
+        fontweight="bold",
+        color=t["text"],
+        y=1.02,
+    )
+    _save_dual(fig, "fig5_online_8xh100_track3", theme_name)
+
+
+def plot_fig6(data: dict[str, Any], theme_name: str) -> None:
+    """Fig 6: Zipfian Frequency-Bucket Attribution (10.49M Val Tokens, n=3 Paired)."""
+    t = THEMES[theme_name]
+    fb = data["v2_online_8xh100_track3"]["zipfian_freq_bucket_eval_n3_paired"]
+    bsum = fb["buckets_summary"]
+    per_seed = fb["per_seed"]
+
+    keys = ("top500", "501_2000", "2001_10000", "tail_10001plus")
+    labels = [
+        f"Top 500\n({bsum['top500']['val_token_frac']*100:.1f}% tok)",
+        f"Ranks 501–2k\n({bsum['501_2000']['val_token_frac']*100:.1f}% tok)",
+        f"Ranks 2k–10k\n({bsum['2001_10000']['val_token_frac']*100:.1f}% tok)",
+        f"Tail >10k\n({bsum['tail_10001plus']['val_token_frac']*100:.1f}% tok)",
+    ]
+    d_means = [float(bsum[k]["delta_mean"]) for k in keys]
+    w_shares = [float(bsum[k]["share_of_net_win_pct"]) for k in keys]
+    w_means = [float(bsum[k]["weighted_delta_mean"]) for k in keys]
+    cols = [t["coral"], t["blue"], t["cyan"], t["green"]]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.4, 5.4), gridspec_kw={"wspace": 0.28})
+    _apply_theme(fig, [ax1, ax2], t)
+
+    # Panel A: Per-bucket mean ΔNLL with individual seed markers (0, 1, 2)
+    x = np.arange(len(keys))
+    bars1 = ax1.bar(x, d_means, width=0.52, color=cols, alpha=0.82, zorder=3)
+    ax1.axhline(0.0, color=t["text"], linewidth=0.95, zorder=2)
+
+    seed_markers = [("o", -0.11, "s0"), ("^", 0.0, "s1 (base tail luck)"), ("s", 0.11, "s2")]
+    for s_idx, (mk, xoff, s_lbl) in enumerate(seed_markers):
+        y_pts = [float(per_seed[s_idx]["buckets"][k]["delta_nll"]) for k in keys]
+        ax1.scatter(
+            x + xoff,
+            y_pts,
+            marker=mk,
+            s=46,
+            color=t["yellow"] if s_idx == 1 else t["text"],
+            edgecolor=t["bg"],
+            linewidth=0.8,
+            zorder=5,
+            label=s_lbl,
+        )
+
+    for idx_b, (bar, val, k) in enumerate(zip(bars1, d_means, keys)):
+        seed_ys = [float(per_seed[s_idx]["buckets"][k]["delta_nll"]) for s_idx in range(3)]
+        if val >= 0:
+            y_lbl = max(val, max(seed_ys)) + 0.0009
+            ax1.text(bar.get_x() + bar.get_width() / 2, y_lbl, f"mean\n{val:+.5f}", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=t["coral"])
+        else:
+            y_lbl = min(val, min(seed_ys)) - 0.0009
+            ax1.text(bar.get_x() + bar.get_width() / 2, y_lbl, f"mean\n{val:+.5f}", ha="center", va="top", fontsize=8.0, fontweight="bold", color=t["text"])
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(labels, fontsize=8.8, fontweight="bold")
+    ax1.set_ylim(-0.0235, 0.0072)
+    ax1.set_ylabel("Per-Bucket Mean ΔNLL (Online PPMI - Baseline, nats)", fontsize=9.3, fontweight="bold")
+    ax1.set_title("A. Per-Bucket ΔNLL (Mean Bars + Individual Seeds 0, 1, 2)", fontsize=10.6, fontweight="bold", pad=12)
+    ax1.legend(loc="lower left", frameon=True, facecolor=t["box_bg"], edgecolor=t["spine"], labelcolor=t["text"], fontsize=8.1)
+
+    # Panel B: Weighted share of total net gain
+    bars2 = ax2.bar(x, w_shares, width=0.52, color=cols, alpha=0.90, zorder=3)
+    ax2.axhline(0.0, color=t["text"], linewidth=0.95, zorder=2)
+
+    for bar, sh, wm in zip(bars2, w_shares, w_means):
+        if sh >= 0:
+            ax2.text(
+                bar.get_x() + bar.get_width() / 2,
+                sh + 2.0,
+                f"{sh:+.1f}%\n({wm:+.5f})",
+                ha="center",
+                va="bottom",
+                fontsize=8.3,
+                fontweight="bold",
+                color=t["text"],
+            )
+        else:
+            ax2.text(
+                bar.get_x() + bar.get_width() / 2,
+                sh - 2.2,
+                f"{sh:+.1f}%\n({wm:+.5f})",
+                ha="center",
+                va="top",
+                fontsize=8.3,
+                fontweight="bold",
+                color=t["coral"],
+            )
+
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(labels, fontsize=8.8, fontweight="bold")
+    ax2.set_ylim(-48.0, 114.0)
+    ax2.set_ylabel("Share of Total Net NLL Gain (%)", fontsize=9.5, fontweight="bold")
+    ax2.set_title("B. Weighted Attribution of Net Gain (10.49M Val Tokens)", fontsize=10.6, fontweight="bold", pad=12)
+
+    gt2k_pct = float(fb["gt2000_share_of_net_win_pct"])
+    gt2k_tok_pct = (bsum["2001_10000"]["val_token_frac"] + bsum["tail_10001plus"]["val_token_frac"]) * 100.0
+    ps = fb["gt2000_per_seed_share_pct"]
+    luck_pct = float(fb["seed1_baseline_luck_gt500_pct"])
+    callout = (
+        f"Ranks > 2,000 ({gt2k_tok_pct:.1f}% of val tokens) = {gt2k_pct:.1f}% of total net gain!\n"
+        f"Per-seed >2k shares: s0={ps[0]:.1f}%, s1={ps[1]:.1f}%, s2={ps[2]:.1f}%\n"
+        f"(Offsets Top-500 trade-off: {w_shares[0]:+.1f}%; {luck_pct:.1f}% of s1 Baseline luck lived in >500)"
+    )
+    ax2.text(
+        0.50,
+        0.88,
+        callout,
+        transform=ax2.transAxes,
+        ha="center",
+        va="center",
+        fontsize=7.6,
+        fontweight="bold",
+        color=t["text"],
+        bbox=dict(boxstyle="round,pad=0.38", facecolor=t["box_bg"], edgecolor=t["green"], lw=1.05),
+    )
+
+    fig.suptitle(
+        "Where the Asymptotic Floor Lives: Zipfian Long-Tail Attribution (s2265, n=3 Paired, 10.49M Val Tok)",
+        fontsize=12.6,
+        fontweight="bold",
+        color=t["text"],
+        y=1.02,
+    )
+    _save_dual(fig, "fig6_zipfian_tail_attribution", theme_name)
+
+
 def main() -> None:
     data = json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
     for theme_name in ("dark", "light"):
@@ -682,6 +956,9 @@ def main() -> None:
         plot_fig2(data, theme_name)
         plot_fig3(data, theme_name)
         plot_fig4(data, theme_name)
+        if "v2_online_8xh100_track3" in data:
+            plot_fig5(data, theme_name)
+            plot_fig6(data, theme_name)
     files = sorted(FIG_DIR.glob("*"))
     print(f"Generated {len(files)} figure files in {FIG_DIR}:")
     for f in files:
