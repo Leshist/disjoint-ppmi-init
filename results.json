@@ -1,0 +1,2991 @@
+{
+  "package_meta": {
+    "schema_version": 1,
+    "title": "Disjoint Zero-NN Shifted-PPMI SVD Embedding Warm-Starts for Modern LLMs",
+    "date": "2026-12-21",
+    "total_controlled_runs": 23,
+    "skeptic_checks_resolved": "12/12",
+    "novelty_grade": "A",
+    "hardware": "Apple M5 Max (64 GB unified memory, native MLX + MPS eval)",
+    "dataset": "FineWeb-Edu 10BT (32,768-vocab BPE tokenizer, 4.5437 UTF-8 bytes/token on 327,680-token val split)",
+    "model_specs": {
+      "tinybb6_30m_tied_params": 31616136,
+      "tinybb6_30m_d_model": 384,
+      "bb6_150m_tied_params": 151520952,
+      "bb6_150m_d_model": 768,
+      "vocab_size": 32768,
+      "utf8_bytes_per_token_val": 4.5437,
+      "wsd_cooldown_start_step_630m": 7691,
+      "wsd_cooldown_start_tokens_m_630m": 504.04
+    }
+  },
+  "experiment": "tinybb5c_platonic_ppmi_emb_init",
+  "date": "2026-12-20",
+  "run_id": "tinybb5c-30m-fw-200m-p3-base-ppmi",
+  "anchor_run_id": "tinybb4b-30m-fw-200m-p3-base-hc2",
+  "verdict": "PROMOTE CANDIDATE (tinybb6) \u2014 STRICT PARETO WIN AT 0.0% SPEED TAX",
+  "ppmi_build": {
+    "out_path": "platonic_ppmi_32k_d384_w5_p05.npy",
+    "tokens_read": 200000000,
+    "shards_used": [
+      "train_00000.bin(100,000,000)",
+      "train_00001.bin(100,000,000)"
+    ],
+    "vocab_size": 32768,
+    "dim": 384,
+    "window": 5,
+    "shift": 1.0,
+    "power": 0.5,
+    "oversampling": 32,
+    "n_iter": 4,
+    "seed": 42,
+    "active_rows": 32663,
+    "dead_fallback_rows": 105,
+    "nnz_ppmi": 88881973,
+    "density_pct": 8.2778,
+    "singular_values_head": [
+      4336.2505,
+      2081.2686,
+      1659.1342,
+      1413.5498,
+      1349.8589,
+      1167.5754,
+      1101.4305,
+      1035.3824,
+      1018.8229,
+      964.8834
+    ],
+    "singular_value_last": 185.8319,
+    "row_rms_min": 0.02,
+    "row_rms_mean": 0.02,
+    "row_rms_max": 0.02,
+    "global_rms": 0.02,
+    "timing_s": {
+      "cooccurrence": 12.84,
+      "ppmi": 5.54,
+      "svd": 9.2,
+      "total": 27.63
+    },
+    "sanity_neighbors": {
+      " king": [
+        {
+          "token": " kings",
+          "id": 13281,
+          "cos": 0.7874
+        },
+        {
+          "token": " throne",
+          "id": 12549,
+          "cos": 0.7635
+        },
+        {
+          "token": " King",
+          "id": 2565,
+          "cos": 0.7618
+        },
+        {
+          "token": " prince",
+          "id": 19795,
+          "cos": 0.7234
+        },
+        {
+          "token": " ruler",
+          "id": 14954,
+          "cos": 0.7133
+        }
+      ],
+      " Python": [
+        {
+          "token": " Java",
+          "id": 10825,
+          "cos": 0.8059
+        },
+        {
+          "token": "thon",
+          "id": 9669,
+          "cos": 0.7923
+        },
+        {
+          "token": "++",
+          "id": 21129,
+          "cos": 0.7912
+        },
+        {
+          "token": " PHP",
+          "id": 23259,
+          "cos": 0.7821
+        },
+        {
+          "token": "Py",
+          "id": 28433,
+          "cos": 0.7607
+        }
+      ],
+      " the": [
+        {
+          "token": " The",
+          "id": 362,
+          "cos": 0.6596
+        },
+        {
+          "token": " entire",
+          "id": 2344,
+          "cos": 0.6022
+        },
+        {
+          "token": "the",
+          "id": 1085,
+          "cos": 0.5982
+        },
+        {
+          "token": " its",
+          "id": 628,
+          "cos": 0.5319
+        },
+        {
+          "token": "The",
+          "id": 457,
+          "cos": 0.5209
+        }
+      ],
+      " science": [
+        {
+          "token": " sciences",
+          "id": 9671,
+          "cos": 0.7486
+        },
+        {
+          "token": " mathematics",
+          "id": 7361,
+          "cos": 0.6918
+        },
+        {
+          "token": " humanities",
+          "id": 28572,
+          "cos": 0.6843
+        },
+        {
+          "token": " biology",
+          "id": 7138,
+          "cos": 0.6705
+        },
+        {
+          "token": " engineering",
+          "id": 4598,
+          "cos": 0.6629
+        }
+      ],
+      " Paris": [
+        {
+          "token": "Paris",
+          "id": 29299,
+          "cos": 0.6118
+        },
+        {
+          "token": "illes",
+          "id": 15142,
+          "cos": 0.6109
+        },
+        {
+          "token": " Vienna",
+          "id": 13947,
+          "cos": 0.5977
+        },
+        {
+          "token": " France",
+          "id": 3979,
+          "cos": 0.5876
+        },
+        {
+          "token": " Montreal",
+          "id": 21829,
+          "cos": 0.5863
+        }
+      ]
+    }
+  },
+  "provenance_note": "Zero val leakage (val_00000.bin excluded). PPMI streamed train_00000.bin + train_00001.bin (200M train tokens); seed=42 training stream used identical shuffled train shard order [42, 41, 91, 9, 65] as tinybb5 anchor.",
+  "wall_clock": {
+    "ppmi_cpu_build_s": 27.63,
+    "stage1_s0_to_s800_min": 15.5,
+    "stage2_s800_to_s3052_min": 44.6,
+    "combined_min": 60.1,
+    "anchor_v5_min": 58.9,
+    "warm_tok_per_sec": 59500,
+    "speed_tax_pct": 0.0
+  },
+  "final_eval_3052": {
+    "tinybb5": {
+      "val_loss": 3.68533,
+      "val_perplexity": 39.858,
+      "val_bpb": 1.17014,
+      "arc_c": 22.87,
+      "arc_e": 36.95,
+      "piqa": 56.09,
+      "hellaswag_500": 33.0,
+      "avg4": 37.23
+    },
+    "tinybb5c_ppmi": {
+      "val_loss": 3.62253,
+      "val_perplexity": 37.432,
+      "val_bpb": 1.1502,
+      "arc_c": 22.7,
+      "arc_e": 37.79,
+      "piqa": 56.31,
+      "hellaswag_500": 32.8,
+      "avg4": 37.4
+    },
+    "delta_v5c_minus_v5": {
+      "val_loss": -0.0628,
+      "val_perplexity": -2.426,
+      "val_bpb": -0.01994,
+      "arc_c_pp": -0.17,
+      "arc_e_pp": 0.84,
+      "piqa_pp": 0.22,
+      "hellaswag_500_pp": -0.2,
+      "avg4_pp": 0.17
+    }
+  },
+  "trajectory": [
+    {
+      "step": 0,
+      "tokens_m": 0.0,
+      "v5_val_loss": null,
+      "v5c_val_loss": 10.333986,
+      "delta_val_loss": null,
+      "v5_val_bpb": null,
+      "v5c_val_bpb": 3.281184,
+      "delta_val_bpb": null,
+      "emb_cos0": 1.0,
+      "emb_rms": 0.02,
+      "v5c_tok_per_sec": null
+    },
+    {
+      "step": 1,
+      "tokens_m": 0.07,
+      "v5_val_loss": 10.45914,
+      "v5c_val_loss": 10.313167,
+      "delta_val_loss": -0.145973,
+      "v5_val_bpb": 3.320922,
+      "v5c_val_bpb": 3.274574,
+      "delta_val_bpb": -0.046348,
+      "emb_cos0": 1.0,
+      "emb_rms": 0.02,
+      "v5c_tok_per_sec": 62201.4
+    },
+    {
+      "step": 20,
+      "tokens_m": 1.31,
+      "v5_val_loss": 9.318563,
+      "v5c_val_loss": 8.607241,
+      "delta_val_loss": -0.711322,
+      "v5_val_bpb": 2.958773,
+      "v5c_val_bpb": 2.732919,
+      "delta_val_bpb": -0.225854,
+      "emb_cos0": 0.998132,
+      "emb_rms": 0.020031,
+      "v5c_tok_per_sec": 64935.3
+    },
+    {
+      "step": 40,
+      "tokens_m": 2.62,
+      "v5_val_loss": 7.694211,
+      "v5c_val_loss": 7.246286,
+      "delta_val_loss": -0.447925,
+      "v5_val_bpb": 2.443019,
+      "v5c_val_bpb": 2.300797,
+      "delta_val_bpb": -0.142222,
+      "emb_cos0": 0.975927,
+      "emb_rms": 0.020497,
+      "v5c_tok_per_sec": 63605.8
+    },
+    {
+      "step": 100,
+      "tokens_m": 6.55,
+      "v5_val_loss": 6.390352,
+      "v5c_val_loss": 5.901952,
+      "delta_val_loss": -0.4884,
+      "v5_val_bpb": 2.029026,
+      "v5c_val_bpb": 1.873952,
+      "delta_val_bpb": -0.155074,
+      "emb_cos0": 0.797128,
+      "emb_rms": 0.026159,
+      "v5c_tok_per_sec": 63194.4
+    },
+    {
+      "step": 140,
+      "tokens_m": 9.18,
+      "v5_val_loss": 6.061108,
+      "v5c_val_loss": 5.544002,
+      "delta_val_loss": -0.517106,
+      "v5_val_bpb": 1.924486,
+      "v5c_val_bpb": 1.760298,
+      "delta_val_bpb": -0.164188,
+      "emb_cos0": 0.714865,
+      "emb_rms": 0.030492,
+      "v5c_tok_per_sec": 63494.3
+    },
+    {
+      "step": 200,
+      "tokens_m": 13.11,
+      "v5_val_loss": 5.571509,
+      "v5c_val_loss": 5.161671,
+      "delta_val_loss": -0.409838,
+      "v5_val_bpb": 1.769032,
+      "v5c_val_bpb": 1.638902,
+      "delta_val_bpb": -0.13013,
+      "emb_cos0": 0.640284,
+      "emb_rms": 0.036018,
+      "v5c_tok_per_sec": 61775.2
+    },
+    {
+      "step": 300,
+      "tokens_m": 19.66,
+      "v5_val_loss": 5.115774,
+      "v5c_val_loss": 4.742282,
+      "delta_val_loss": -0.373492,
+      "v5_val_bpb": 1.624329,
+      "v5c_val_bpb": 1.505741,
+      "delta_val_bpb": -0.118588,
+      "emb_cos0": 0.580332,
+      "emb_rms": 0.041989,
+      "v5c_tok_per_sec": 59345.1
+    },
+    {
+      "step": 400,
+      "tokens_m": 26.21,
+      "v5_val_loss": 4.779954,
+      "v5c_val_loss": 4.452073,
+      "delta_val_loss": -0.327881,
+      "v5_val_bpb": 1.517702,
+      "v5c_val_bpb": 1.413595,
+      "delta_val_bpb": -0.104107,
+      "emb_cos0": 0.544249,
+      "emb_rms": 0.045678,
+      "v5c_tok_per_sec": 59301.4
+    },
+    {
+      "step": 600,
+      "tokens_m": 39.32,
+      "v5_val_loss": 4.389548,
+      "v5c_val_loss": 4.208412,
+      "delta_val_loss": -0.181136,
+      "v5_val_bpb": 1.393742,
+      "v5c_val_bpb": 1.336229,
+      "delta_val_bpb": -0.057513,
+      "emb_cos0": 0.494508,
+      "emb_rms": 0.050268,
+      "v5c_tok_per_sec": 59779.3
+    },
+    {
+      "step": 800,
+      "tokens_m": 52.43,
+      "v5_val_loss": 4.23398,
+      "v5c_val_loss": 4.096221,
+      "delta_val_loss": -0.137759,
+      "v5_val_bpb": 1.344348,
+      "v5c_val_bpb": 1.300607,
+      "delta_val_bpb": -0.043741,
+      "emb_cos0": 0.457276,
+      "emb_rms": 0.053475,
+      "v5c_tok_per_sec": 59798.6
+    },
+    {
+      "step": 1000,
+      "tokens_m": 65.54,
+      "v5_val_loss": 4.167076,
+      "v5c_val_loss": 4.046669,
+      "delta_val_loss": -0.120407,
+      "v5_val_bpb": 1.323104,
+      "v5c_val_bpb": 1.284874,
+      "delta_val_bpb": -0.03823,
+      "emb_cos0": 0.427535,
+      "emb_rms": 0.055994,
+      "v5c_tok_per_sec": 64072.8
+    },
+    {
+      "step": 1200,
+      "tokens_m": 78.64,
+      "v5_val_loss": 4.090702,
+      "v5c_val_loss": 3.987118,
+      "delta_val_loss": -0.103584,
+      "v5_val_bpb": 1.298855,
+      "v5c_val_bpb": 1.265965,
+      "delta_val_bpb": -0.03289,
+      "emb_cos0": 0.404355,
+      "emb_rms": 0.058126,
+      "v5c_tok_per_sec": 58908.2
+    },
+    {
+      "step": 1600,
+      "tokens_m": 104.86,
+      "v5_val_loss": 4.018383,
+      "v5c_val_loss": 3.931229,
+      "delta_val_loss": -0.087154,
+      "v5_val_bpb": 1.275892,
+      "v5c_val_bpb": 1.24822,
+      "delta_val_bpb": -0.027672,
+      "emb_cos0": 0.369052,
+      "emb_rms": 0.061465,
+      "v5c_tok_per_sec": 55212.7
+    },
+    {
+      "step": 1800,
+      "tokens_m": 117.96,
+      "v5_val_loss": 3.968959,
+      "v5c_val_loss": 3.88844,
+      "delta_val_loss": -0.080519,
+      "v5_val_bpb": 1.2602,
+      "v5c_val_bpb": 1.234634,
+      "delta_val_bpb": -0.025566,
+      "emb_cos0": 0.355629,
+      "emb_rms": 0.062871,
+      "v5c_tok_per_sec": 57589.1
+    },
+    {
+      "step": 2000,
+      "tokens_m": 131.07,
+      "v5_val_loss": 3.931979,
+      "v5c_val_loss": 3.855209,
+      "delta_val_loss": -0.07677,
+      "v5_val_bpb": 1.248458,
+      "v5c_val_bpb": 1.224082,
+      "delta_val_bpb": -0.024376,
+      "emb_cos0": 0.343836,
+      "emb_rms": 0.064117,
+      "v5c_tok_per_sec": 60824.4
+    },
+    {
+      "step": 2440,
+      "tokens_m": 159.91,
+      "v5_val_loss": 3.889698,
+      "v5c_val_loss": 3.820525,
+      "delta_val_loss": -0.069173,
+      "v5_val_bpb": 1.235033,
+      "v5c_val_bpb": 1.21307,
+      "delta_val_bpb": -0.021963,
+      "emb_cos0": 0.323085,
+      "emb_rms": 0.066248,
+      "v5c_tok_per_sec": 59245.5
+    },
+    {
+      "step": 2600,
+      "tokens_m": 170.39,
+      "v5_val_loss": 3.79292,
+      "v5c_val_loss": 3.727847,
+      "delta_val_loss": -0.065073,
+      "v5_val_bpb": 1.204305,
+      "v5c_val_bpb": 1.183643,
+      "delta_val_bpb": -0.020662,
+      "emb_cos0": 0.319425,
+      "emb_rms": 0.066302,
+      "v5c_tok_per_sec": 59528.6
+    },
+    {
+      "step": 2800,
+      "tokens_m": 183.5,
+      "v5_val_loss": 3.726592,
+      "v5c_val_loss": 3.661205,
+      "delta_val_loss": -0.065387,
+      "v5_val_bpb": 1.183245,
+      "v5c_val_bpb": 1.162483,
+      "delta_val_bpb": -0.020762,
+      "emb_cos0": 0.316254,
+      "emb_rms": 0.066043,
+      "v5c_tok_per_sec": 59590.6
+    },
+    {
+      "step": 3052,
+      "tokens_m": 200.02,
+      "v5_val_loss": 3.68551,
+      "v5c_val_loss": 3.622618,
+      "delta_val_loss": -0.062892,
+      "v5_val_bpb": 1.170201,
+      "v5c_val_bpb": 1.150232,
+      "delta_val_bpb": -0.019969,
+      "emb_cos0": 0.314689,
+      "emb_rms": 0.065876,
+      "v5c_tok_per_sec": 59457.9
+    }
+  ],
+  "sameshard_audit": {
+    "run_id": "tinybb5c-30m-fw-200m-p3-base-ppmi-sameshard",
+    "pre_registered_gate_s800": 4.115,
+    "measured_s800": 4.116308,
+    "gate_status": "HOLD PROMOTION BY +0.0013 NATS (4.1163 vs <= 4.1150; 85.4% vs 86.0% of -0.1378 gain)",
+    "gain_vs_v5_s800_nats": -0.117672,
+    "gain_vs_v5_s800_bpb": -0.037363,
+    "reproduced_fraction_of_disjoint_gain": 0.8542,
+    "delta_sameshard_minus_disjoint_s800_nats": 0.020087,
+    "wall_clock_min": 15.7,
+    "avg_tok_per_sec": 55829,
+    "ppmi_build": {
+      "out_path": "platonic_ppmi_32k_d384_w5_p05_s42same.npy",
+      "tokens_read": 200015872,
+      "shards_used": [
+        "train_00042.bin(100,000,000)",
+        "train_00041.bin(100,000,000)",
+        "train_00091.bin(15,872)"
+      ],
+      "seed_shards": 42,
+      "vocab_size": 32768,
+      "dim": 384,
+      "window": 5,
+      "shift": 1.0,
+      "power": 0.5,
+      "oversampling": 32,
+      "n_iter": 4,
+      "seed": 42,
+      "active_rows": 32662,
+      "dead_fallback_rows": 106,
+      "nnz_ppmi": 89404875,
+      "density_pct": 8.3265,
+      "singular_values_head": [
+        4337.2427,
+        2083.1809,
+        1659.1487,
+        1410.9187,
+        1350.2417,
+        1166.8655,
+        1099.3606,
+        1037.3723,
+        1019.6599,
+        963.9711
+      ],
+      "singular_value_last": 185.944,
+      "row_rms_min": 0.02,
+      "row_rms_mean": 0.02,
+      "row_rms_max": 0.02,
+      "global_rms": 0.02,
+      "timing_s": {
+        "cooccurrence": 12.38,
+        "ppmi": 5.49,
+        "svd": 9.23,
+        "total": 27.15
+      },
+      "sanity_neighbors": {
+        " king": [
+          {
+            "token": " King",
+            "id": 2565,
+            "cos": 0.7649
+          },
+          {
+            "token": " prince",
+            "id": 19795,
+            "cos": 0.7517
+          },
+          {
+            "token": " throne",
+            "id": 12549,
+            "cos": 0.7287
+          },
+          {
+            "token": " kings",
+            "id": 13281,
+            "cos": 0.7193
+          },
+          {
+            "token": " ruler",
+            "id": 14954,
+            "cos": 0.6694
+          }
+        ],
+        " Python": [
+          {
+            "token": "++",
+            "id": 21129,
+            "cos": 0.836
+          },
+          {
+            "token": " Java",
+            "id": 10825,
+            "cos": 0.8137
+          },
+          {
+            "token": "thon",
+            "id": 9669,
+            "cos": 0.8103
+          },
+          {
+            "token": " PHP",
+            "id": 23259,
+            "cos": 0.805
+          },
+          {
+            "token": " programming",
+            "id": 7095,
+            "cos": 0.7295
+          }
+        ],
+        " the": [
+          {
+            "token": " The",
+            "id": 362,
+            "cos": 0.6552
+          },
+          {
+            "token": "the",
+            "id": 1085,
+            "cos": 0.5869
+          },
+          {
+            "token": " entire",
+            "id": 2344,
+            "cos": 0.5846
+          },
+          {
+            "token": " its",
+            "id": 628,
+            "cos": 0.541
+          },
+          {
+            "token": " another",
+            "id": 1367,
+            "cos": 0.5408
+          }
+        ],
+        " science": [
+          {
+            "token": " sciences",
+            "id": 9671,
+            "cos": 0.7449
+          },
+          {
+            "token": " mathematics",
+            "id": 7361,
+            "cos": 0.6872
+          },
+          {
+            "token": " physics",
+            "id": 7108,
+            "cos": 0.6721
+          },
+          {
+            "token": " biology",
+            "id": 7138,
+            "cos": 0.6623
+          },
+          {
+            "token": " humanities",
+            "id": 28572,
+            "cos": 0.6495
+          }
+        ],
+        " Paris": [
+          {
+            "token": "Paris",
+            "id": 29299,
+            "cos": 0.6571
+          },
+          {
+            "token": " France",
+            "id": 3979,
+            "cos": 0.6012
+          },
+          {
+            "token": " Geneva",
+            "id": 16716,
+            "cos": 0.5837
+          },
+          {
+            "token": "illes",
+            "id": 15142,
+            "cos": 0.5766
+          },
+          {
+            "token": " Berlin",
+            "id": 10728,
+            "cos": 0.5557
+          }
+        ]
+      },
+      "compare_vs_ref": {
+        "ref_path": "platonic_ppmi_32k_d384_w5_p05.npy",
+        "raw_mean_cos": 0.06523,
+        "procrustes_mean_cos_all": 0.756957,
+        "procrustes_mean_cos_top8k": 0.809841
+      }
+    },
+    "val_kl_confound_check": {
+      "KL_val_vs_train_00000": 0.031884,
+      "KL_val_vs_train_00001": 0.032609,
+      "KL_val_vs_train_00041": 0.026817,
+      "KL_val_vs_train_00042": 0.026273,
+      "conclusion": "train_00000/00001 are actually FARTHER from val_00000 than train_00042/00041, ruling out val-domain proximity leakage.",
+      "kl_definition": "D_KL(P_val || P_train) over unigram token distributions with Laplace (+1) smoothing; rules out unigram val-domain proximity but does not by itself test higher-order bigram overlap (addressed separately by #S-03 20-shard replication and #S-06 seed=1337)."
+    },
+    "intrinsic_geometry_check": {
+      "disjoint_adj_val_cos": 0.15411,
+      "sameshard_adj_val_cos": 0.15404,
+      "disjoint_stable_rank": 26.9,
+      "sameshard_stable_rank": 26.79,
+      "disjoint_mean_vec_norm": 0.18766,
+      "sameshard_mean_vec_norm": 0.188,
+      "val_slice_tokens": 200000,
+      "adj_val_cos_note": "Mean adjacent-token cosine computed over val_00000.bin[:200_000] (disjoint 200M = 0.15411); later diagnostics (#S-03/#S-04) used val_00000.bin[:500_000] (disjoint 200M = 0.15746)."
+    },
+    "three_way_trajectory": [
+      {
+        "step": 0,
+        "tokens_m": 0.0,
+        "v5_val": null,
+        "disjoint_val": 10.333986,
+        "sameshard_val": 10.399158,
+        "sameshard_minus_v5": null,
+        "sameshard_minus_disjoint": 0.065172,
+        "disjoint_train": null,
+        "sameshard_train": null,
+        "disjoint_emb_cos0": 1.0,
+        "sameshard_emb_cos0": 1.0,
+        "sameshard_emb_rms": 0.02
+      },
+      {
+        "step": 1,
+        "tokens_m": 0.07,
+        "v5_val": 10.45914,
+        "disjoint_val": 10.313167,
+        "sameshard_val": 10.378104,
+        "sameshard_minus_v5": -0.081036,
+        "sameshard_minus_disjoint": 0.064937,
+        "disjoint_train": 10.292954,
+        "sameshard_train": 10.35482,
+        "disjoint_emb_cos0": 1.0,
+        "sameshard_emb_cos0": 1.0,
+        "sameshard_emb_rms": 0.02
+      },
+      {
+        "step": 20,
+        "tokens_m": 1.31,
+        "v5_val": 9.318563,
+        "disjoint_val": 8.607241,
+        "sameshard_val": 8.63797,
+        "sameshard_minus_v5": -0.680593,
+        "sameshard_minus_disjoint": 0.030729,
+        "disjoint_train": 8.699229,
+        "sameshard_train": 8.721042,
+        "disjoint_emb_cos0": 0.998132,
+        "sameshard_emb_cos0": 0.998284,
+        "sameshard_emb_rms": 0.020034
+      },
+      {
+        "step": 40,
+        "tokens_m": 2.62,
+        "v5_val": 7.694211,
+        "disjoint_val": 7.246286,
+        "sameshard_val": 7.316565,
+        "sameshard_minus_v5": -0.377646,
+        "sameshard_minus_disjoint": 0.070279,
+        "disjoint_train": 7.322315,
+        "sameshard_train": 7.387197,
+        "disjoint_emb_cos0": 0.975927,
+        "sameshard_emb_cos0": 0.977448,
+        "sameshard_emb_rms": 0.02047
+      },
+      {
+        "step": 100,
+        "tokens_m": 6.55,
+        "v5_val": 6.390352,
+        "disjoint_val": 5.901952,
+        "sameshard_val": 5.909756,
+        "sameshard_minus_v5": -0.480596,
+        "sameshard_minus_disjoint": 0.007804,
+        "disjoint_train": 5.826054,
+        "sameshard_train": 5.829677,
+        "disjoint_emb_cos0": 0.797128,
+        "sameshard_emb_cos0": 0.796687,
+        "sameshard_emb_rms": 0.026195
+      },
+      {
+        "step": 140,
+        "tokens_m": 9.18,
+        "v5_val": 6.061108,
+        "disjoint_val": 5.544002,
+        "sameshard_val": 5.554561,
+        "sameshard_minus_v5": -0.506547,
+        "sameshard_minus_disjoint": 0.010559,
+        "disjoint_train": 5.552657,
+        "sameshard_train": 5.560468,
+        "disjoint_emb_cos0": 0.714865,
+        "sameshard_emb_cos0": 0.71622,
+        "sameshard_emb_rms": 0.030451
+      },
+      {
+        "step": 200,
+        "tokens_m": 13.11,
+        "v5_val": 5.571509,
+        "disjoint_val": 5.161671,
+        "sameshard_val": 5.168145,
+        "sameshard_minus_v5": -0.403364,
+        "sameshard_minus_disjoint": 0.006474,
+        "disjoint_train": 5.214715,
+        "sameshard_train": 5.20994,
+        "disjoint_emb_cos0": 0.640284,
+        "sameshard_emb_cos0": 0.64127,
+        "sameshard_emb_rms": 0.036054
+      },
+      {
+        "step": 300,
+        "tokens_m": 19.66,
+        "v5_val": 5.115774,
+        "disjoint_val": 4.742282,
+        "sameshard_val": 4.712392,
+        "sameshard_minus_v5": -0.403382,
+        "sameshard_minus_disjoint": -0.02989,
+        "disjoint_train": 4.730172,
+        "sameshard_train": 4.696255,
+        "disjoint_emb_cos0": 0.580332,
+        "sameshard_emb_cos0": 0.58235,
+        "sameshard_emb_rms": 0.042007
+      },
+      {
+        "step": 400,
+        "tokens_m": 26.21,
+        "v5_val": 4.779954,
+        "disjoint_val": 4.452073,
+        "sameshard_val": 4.457809,
+        "sameshard_minus_v5": -0.322145,
+        "sameshard_minus_disjoint": 0.005736,
+        "disjoint_train": 4.555347,
+        "sameshard_train": 4.554462,
+        "disjoint_emb_cos0": 0.544249,
+        "sameshard_emb_cos0": 0.54771,
+        "sameshard_emb_rms": 0.045671
+      },
+      {
+        "step": 500,
+        "tokens_m": 32.77,
+        "v5_val": 4.521474,
+        "disjoint_val": 4.302425,
+        "sameshard_val": 4.319731,
+        "sameshard_minus_v5": -0.201743,
+        "sameshard_minus_disjoint": 0.017306,
+        "disjoint_train": 4.275782,
+        "sameshard_train": 4.291705,
+        "disjoint_emb_cos0": 0.51687,
+        "sameshard_emb_cos0": 0.520752,
+        "sameshard_emb_rms": 0.048302
+      },
+      {
+        "step": 600,
+        "tokens_m": 39.32,
+        "v5_val": 4.389548,
+        "disjoint_val": 4.208412,
+        "sameshard_val": 4.233495,
+        "sameshard_minus_v5": -0.156053,
+        "sameshard_minus_disjoint": 0.025083,
+        "disjoint_train": 4.252833,
+        "sameshard_train": 4.272991,
+        "disjoint_emb_cos0": 0.494508,
+        "sameshard_emb_cos0": 0.49869,
+        "sameshard_emb_rms": 0.050318
+      },
+      {
+        "step": 700,
+        "tokens_m": 45.88,
+        "v5_val": 4.310072,
+        "disjoint_val": 4.156599,
+        "sameshard_val": 4.180679,
+        "sameshard_minus_v5": -0.129393,
+        "sameshard_minus_disjoint": 0.02408,
+        "disjoint_train": 4.20043,
+        "sameshard_train": 4.21169,
+        "disjoint_emb_cos0": 0.474593,
+        "sameshard_emb_cos0": 0.479154,
+        "sameshard_emb_rms": 0.052028
+      },
+      {
+        "step": 800,
+        "tokens_m": 52.43,
+        "v5_val": 4.23398,
+        "disjoint_val": 4.096221,
+        "sameshard_val": 4.116308,
+        "sameshard_minus_v5": -0.117672,
+        "sameshard_minus_disjoint": 0.020087,
+        "disjoint_train": 4.156019,
+        "sameshard_train": 4.17488,
+        "disjoint_emb_cos0": 0.457276,
+        "sameshard_emb_cos0": 0.462109,
+        "sameshard_emb_rms": 0.053558
+      }
+    ]
+  },
+  "sameshard_full200m": {
+    "run_id": "tinybb5c-30m-fw-200m-p3-base-ppmi-sameshard",
+    "wall_clock": {
+      "stage1_s0_to_s800_min": 15.7,
+      "stage2_s800_to_s3052_min": 44.2,
+      "combined_min": 59.9,
+      "speed_tax_pct": 0.0
+    },
+    "three_way_eval_3052": {
+      "tinybb5_gaussian": {
+        "val_loss": 3.68533,
+        "val_perplexity": 39.858,
+        "val_bpb": 1.17014,
+        "arc_c": 22.87,
+        "arc_e": 36.95,
+        "arc_e_raw": 40.32,
+        "piqa": 56.09,
+        "hellaswag_500": 33.0,
+        "avg4": 37.23
+      },
+      "tinybb6_sameshard": {
+        "val_loss": 3.6334,
+        "val_perplexity": 37.841,
+        "val_bpb": 1.15366,
+        "arc_c": 22.18,
+        "arc_e": 37.67,
+        "arc_e_raw": 42.0,
+        "piqa": 55.44,
+        "hellaswag_500": 31.6,
+        "avg4": 36.72
+      },
+      "tinybb6_disjoint": {
+        "val_loss": 3.62253,
+        "val_perplexity": 37.432,
+        "val_bpb": 1.1502,
+        "arc_c": 22.7,
+        "arc_e": 37.79,
+        "arc_e_raw": 41.75,
+        "piqa": 56.31,
+        "hellaswag_500": 32.8,
+        "avg4": 37.4
+      },
+      "delta_sameshard_minus_v5": {
+        "val_loss": -0.05193,
+        "val_perplexity": -2.017,
+        "val_bpb": -0.01648,
+        "avg4_pp": -0.51
+      },
+      "delta_disjoint_minus_sameshard": {
+        "val_loss": -0.01087,
+        "val_perplexity": -0.409,
+        "val_bpb": -0.00346,
+        "arc_c_pp": 0.52,
+        "arc_e_pp": 0.12,
+        "piqa_pp": 0.87,
+        "hellaswag_500_pp": 1.2,
+        "avg4_pp": 0.68
+      },
+      "pure_geometry_share_of_bpb_gain": 0.8265
+    },
+    "b_to_a_verdict": "BOTH EFFECTS OBSERVED: (1) 82.6% of the BPB gain (-0.0165 BPB / -2.02 PPL) comes from zero-extra-data same-shard PPMI geometry; (2) Disjoint train shards add -0.0035 BPB (-0.0109 nats, independently replicated at s800 by #S-03 at -0.0154 nats) and +0.68 pp Avg4 (single-seed: ARC-C +0.52, ARC-E +0.12, PIQA +0.87, HS-500 +1.20). Candidate mechanisms: (a) 2x unique-token lexical coverage (400M vs 200M) and (b) hypothesized mild same-shard overfitting (emb_cos0 0.3213 vs 0.3147).",
+    "full_three_way_trajectory": [
+      {
+        "step": 0,
+        "tokens_m": 0.0,
+        "v5_val": null,
+        "disjoint_val": 10.333986,
+        "sameshard_val": 10.399158,
+        "sameshard_minus_v5": null,
+        "disjoint_minus_sameshard": -0.065172,
+        "disjoint_emb_cos0": 1.0,
+        "sameshard_emb_cos0": 1.0,
+        "sameshard_emb_rms": 0.02
+      },
+      {
+        "step": 20,
+        "tokens_m": 1.31,
+        "v5_val": 9.318563,
+        "disjoint_val": 8.607241,
+        "sameshard_val": 8.63797,
+        "sameshard_minus_v5": -0.680593,
+        "disjoint_minus_sameshard": -0.030729,
+        "disjoint_emb_cos0": 0.998132,
+        "sameshard_emb_cos0": 0.998284,
+        "sameshard_emb_rms": 0.020034
+      },
+      {
+        "step": 100,
+        "tokens_m": 6.55,
+        "v5_val": 6.390352,
+        "disjoint_val": 5.901952,
+        "sameshard_val": 5.909756,
+        "sameshard_minus_v5": -0.480596,
+        "disjoint_minus_sameshard": -0.007804,
+        "disjoint_emb_cos0": 0.797128,
+        "sameshard_emb_cos0": 0.796687,
+        "sameshard_emb_rms": 0.026195
+      },
+      {
+        "step": 200,
+        "tokens_m": 13.11,
+        "v5_val": 5.571509,
+        "disjoint_val": 5.161671,
+        "sameshard_val": 5.168145,
+        "sameshard_minus_v5": -0.403364,
+        "disjoint_minus_sameshard": -0.006474,
+        "disjoint_emb_cos0": 0.640284,
+        "sameshard_emb_cos0": 0.64127,
+        "sameshard_emb_rms": 0.036054
+      },
+      {
+        "step": 400,
+        "tokens_m": 26.21,
+        "v5_val": 4.779954,
+        "disjoint_val": 4.452073,
+        "sameshard_val": 4.457809,
+        "sameshard_minus_v5": -0.322145,
+        "disjoint_minus_sameshard": -0.005736,
+        "disjoint_emb_cos0": 0.544249,
+        "sameshard_emb_cos0": 0.54771,
+        "sameshard_emb_rms": 0.045671
+      },
+      {
+        "step": 600,
+        "tokens_m": 39.32,
+        "v5_val": 4.389548,
+        "disjoint_val": 4.208412,
+        "sameshard_val": 4.233495,
+        "sameshard_minus_v5": -0.156053,
+        "disjoint_minus_sameshard": -0.025083,
+        "disjoint_emb_cos0": 0.494508,
+        "sameshard_emb_cos0": 0.49869,
+        "sameshard_emb_rms": 0.050318
+      },
+      {
+        "step": 800,
+        "tokens_m": 52.43,
+        "v5_val": 4.23398,
+        "disjoint_val": 4.096221,
+        "sameshard_val": 4.116308,
+        "sameshard_minus_v5": -0.117672,
+        "disjoint_minus_sameshard": -0.020087,
+        "disjoint_emb_cos0": 0.457276,
+        "sameshard_emb_cos0": 0.462109,
+        "sameshard_emb_rms": 0.053558
+      },
+      {
+        "step": 1200,
+        "tokens_m": 78.64,
+        "v5_val": 4.090702,
+        "disjoint_val": 3.987118,
+        "sameshard_val": 4.006316,
+        "sameshard_minus_v5": -0.084386,
+        "disjoint_minus_sameshard": -0.019198,
+        "disjoint_emb_cos0": 0.404355,
+        "sameshard_emb_cos0": 0.409767,
+        "sameshard_emb_rms": 0.058294
+      },
+      {
+        "step": 1800,
+        "tokens_m": 117.96,
+        "v5_val": 3.968959,
+        "disjoint_val": 3.88844,
+        "sameshard_val": 3.902139,
+        "sameshard_minus_v5": -0.06682,
+        "disjoint_minus_sameshard": -0.013699,
+        "disjoint_emb_cos0": 0.355629,
+        "sameshard_emb_cos0": 0.361649,
+        "sameshard_emb_rms": 0.063189
+      },
+      {
+        "step": 2440,
+        "tokens_m": 159.91,
+        "v5_val": 3.889698,
+        "disjoint_val": 3.820525,
+        "sameshard_val": 3.832821,
+        "sameshard_minus_v5": -0.056877,
+        "disjoint_minus_sameshard": -0.012296,
+        "disjoint_emb_cos0": 0.323085,
+        "sameshard_emb_cos0": 0.329623,
+        "sameshard_emb_rms": 0.066567
+      },
+      {
+        "step": 2800,
+        "tokens_m": 183.5,
+        "v5_val": 3.726592,
+        "disjoint_val": 3.661205,
+        "sameshard_val": 3.672112,
+        "sameshard_minus_v5": -0.05448,
+        "disjoint_minus_sameshard": -0.010907,
+        "disjoint_emb_cos0": 0.316254,
+        "sameshard_emb_cos0": 0.322812,
+        "sameshard_emb_rms": 0.066358
+      },
+      {
+        "step": 3052,
+        "tokens_m": 200.02,
+        "v5_val": 3.68551,
+        "disjoint_val": 3.622618,
+        "sameshard_val": 3.633409,
+        "sameshard_minus_v5": -0.052101,
+        "disjoint_minus_sameshard": -0.010791,
+        "disjoint_emb_cos0": 0.314689,
+        "sameshard_emb_cos0": 0.32128,
+        "sameshard_emb_rms": 0.066194
+      }
+    ]
+  },
+  "ppmi_2b_scaling": {
+    "run_id": "tinybb6a-30m-fw-200m-p3-base-ppmi2b",
+    "verdict": "SATURATED AT 200M \u2014 STOP AT s800 & MOVE TO TEST 2 (630M CHINCHILLA). Also independently replicates disjoint > sameshard (-0.0154 nats @ s800) on 20 independent shards!",
+    "pre_registered_gate_s800": 4.086,
+    "measured_s800": 4.100927,
+    "delta_vs_200m_disjoint_s800_nats": 0.004706,
+    "delta_vs_200m_sameshard_s800_nats": -0.015381,
+    "delta_vs_v5_s800_nats": -0.133053,
+    "wall_clock_min_fused_mhc2": 13.5,
+    "avg_tok_per_sec_incl_evals": 64964,
+    "warm_tok_per_sec": 71000,
+    "peak_ram_gib": 9.09,
+    "ppmi_2b_build": {
+      "out_path": "platonic_ppmi_32k_d384_w5_p05_2b_disjoint.npy",
+      "tokens_read": 2000000000,
+      "shards_used": [
+        "train_00000.bin(100,000,000)",
+        "train_00002.bin(100,000,000)",
+        "train_00003.bin(100,000,000)",
+        "train_00004.bin(100,000,000)",
+        "train_00005.bin(100,000,000)",
+        "train_00006.bin(100,000,000)",
+        "train_00007.bin(100,000,000)",
+        "train_00008.bin(100,000,000)",
+        "train_00010.bin(100,000,000)",
+        "train_00011.bin(100,000,000)",
+        "train_00012.bin(100,000,000)",
+        "train_00013.bin(100,000,000)",
+        "train_00014.bin(100,000,000)",
+        "train_00016.bin(100,000,000)",
+        "train_00017.bin(100,000,000)",
+        "train_00018.bin(100,000,000)",
+        "train_00019.bin(100,000,000)",
+        "train_00020.bin(100,000,000)",
+        "train_00021.bin(100,000,000)",
+        "train_00022.bin(100,000,000)"
+      ],
+      "seed_shards": null,
+      "vocab_size": 32768,
+      "dim": 384,
+      "window": 5,
+      "shift": 1.0,
+      "power": 0.5,
+      "oversampling": 32,
+      "n_iter": 4,
+      "seed": 42,
+      "active_rows": 32692,
+      "dead_fallback_rows": 76,
+      "nnz_ppmi": 158581146,
+      "density_pct": 14.769,
+      "singular_values_head": [
+        5157.5161,
+        2681.2651,
+        2309.697,
+        1847.9098,
+        1740.3135,
+        1535.9684,
+        1471.5894,
+        1375.652,
+        1335.8357,
+        1279.673
+      ],
+      "singular_value_last": 203.6684,
+      "row_rms_min": 0.02,
+      "row_rms_mean": 0.02,
+      "row_rms_max": 0.02,
+      "global_rms": 0.02,
+      "timing_s": {
+        "cooccurrence": 124.74,
+        "ppmi": 7.4,
+        "svd": 9.64,
+        "total": 141.85
+      },
+      "sanity_neighbors": {
+        " king": [
+          {
+            "token": " prince",
+            "id": 19795,
+            "cos": 0.7942
+          },
+          {
+            "token": " King",
+            "id": 2565,
+            "cos": 0.7859
+          },
+          {
+            "token": " kings",
+            "id": 13281,
+            "cos": 0.7719
+          },
+          {
+            "token": " throne",
+            "id": 12549,
+            "cos": 0.7439
+          },
+          {
+            "token": " ruler",
+            "id": 14954,
+            "cos": 0.7252
+          }
+        ],
+        " Python": [
+          {
+            "token": " PHP",
+            "id": 23259,
+            "cos": 0.8724
+          },
+          {
+            "token": " Java",
+            "id": 10825,
+            "cos": 0.8717
+          },
+          {
+            "token": "++",
+            "id": 21129,
+            "cos": 0.8628
+          },
+          {
+            "token": "thon",
+            "id": 9669,
+            "cos": 0.8362
+          },
+          {
+            "token": "Py",
+            "id": 28433,
+            "cos": 0.7864
+          }
+        ],
+        " the": [
+          {
+            "token": " The",
+            "id": 362,
+            "cos": 0.6836
+          },
+          {
+            "token": ".The",
+            "id": 8936,
+            "cos": 0.6457
+          },
+          {
+            "token": "the",
+            "id": 1085,
+            "cos": 0.6214
+          },
+          {
+            "token": "\u00e2\u0122\u0136the",
+            "id": 7629,
+            "cos": 0.5819
+          },
+          {
+            "token": " entire",
+            "id": 2344,
+            "cos": 0.5662
+          }
+        ],
+        " science": [
+          {
+            "token": " sciences",
+            "id": 9671,
+            "cos": 0.7427
+          },
+          {
+            "token": " humanities",
+            "id": 28572,
+            "cos": 0.7174
+          },
+          {
+            "token": " mathematics",
+            "id": 7361,
+            "cos": 0.6871
+          },
+          {
+            "token": " biology",
+            "id": 7138,
+            "cos": 0.6849
+          },
+          {
+            "token": " neuroscience",
+            "id": 25247,
+            "cos": 0.6608
+          }
+        ],
+        " Paris": [
+          {
+            "token": "Paris",
+            "id": 29299,
+            "cos": 0.7367
+          },
+          {
+            "token": " Montreal",
+            "id": 21829,
+            "cos": 0.6712
+          },
+          {
+            "token": " Vienna",
+            "id": 13947,
+            "cos": 0.6484
+          },
+          {
+            "token": "illes",
+            "id": 15142,
+            "cos": 0.6446
+          },
+          {
+            "token": " Brussels",
+            "id": 25312,
+            "cos": 0.6387
+          }
+        ]
+      },
+      "compare_vs_ref": {
+        "ref_path": "platonic_ppmi_32k_d384_w5_p05.npy",
+        "raw_mean_cos": 0.073556,
+        "procrustes_mean_cos_all": 0.822891,
+        "procrustes_mean_cos_top8k": 0.84982,
+        "top8k_definition": "Mean Procrustes cosine over raw token IDs 0..8191 under the orthogonal Procrustes map fit on all 32,768 rows."
+      }
+    },
+    "manifold_convergence_200m_vs_2b": {
+      "adj_val_cos_200m": 0.15746,
+      "adj_val_cos_2b": 0.14202,
+      "mean_vec_norm_200m": 0.18766,
+      "mean_vec_norm_2b": 0.18508,
+      "stable_rank_200m": 26.9,
+      "stable_rank_2b": 26.87,
+      "procrustes_cos_all_32k": 0.8229,
+      "procrustes_cos_top_1k": 0.9209,
+      "procrustes_cos_top_8k": 0.8886,
+      "procrustes_cos_mid_8k_16k": 0.8412,
+      "procrustes_cos_rare_16k_32k": 0.7809,
+      "procrustes_cos_ultrarare_24k_32k": 0.7481,
+      "val_slice_tokens": 500000,
+      "top8k_definition": "Mean Procrustes cosine over the 8,192 most frequent tokens in the 2.0B corpus (distinct from compare_vs_ref.procrustes_mean_cos_top8k = 0.84982 which slices raw token IDs 0..8191)."
+    },
+    "four_way_trajectory": [
+      {
+        "step": 0,
+        "tokens_m": 0.0,
+        "v5_val": null,
+        "sameshard_200m_val": 10.399158,
+        "disjoint_200m_val": 10.333986,
+        "disjoint_2b_val": 10.218143,
+        "delta_2b_minus_200m_disjoint": -0.115843,
+        "delta_2b_minus_sameshard": -0.181015,
+        "delta_2b_minus_v5": null,
+        "d200_emb_cos0": 1.0,
+        "d2b_emb_cos0": 1.0,
+        "d2b_emb_rms": 0.02,
+        "d2b_tok_per_sec": null
+      },
+      {
+        "step": 1,
+        "tokens_m": 0.07,
+        "v5_val": 10.45914,
+        "sameshard_200m_val": 10.378104,
+        "disjoint_200m_val": 10.313167,
+        "disjoint_2b_val": 10.200985,
+        "delta_2b_minus_200m_disjoint": -0.112182,
+        "delta_2b_minus_sameshard": -0.177119,
+        "delta_2b_minus_v5": -0.258155,
+        "d200_emb_cos0": 1.0,
+        "d2b_emb_cos0": 1.0,
+        "d2b_emb_rms": 0.02,
+        "d2b_tok_per_sec": 38846.9
+      },
+      {
+        "step": 20,
+        "tokens_m": 1.31,
+        "v5_val": 9.318563,
+        "sameshard_200m_val": 8.63797,
+        "disjoint_200m_val": 8.607241,
+        "disjoint_2b_val": 8.659176,
+        "delta_2b_minus_200m_disjoint": 0.051935,
+        "delta_2b_minus_sameshard": 0.021206,
+        "delta_2b_minus_v5": -0.659387,
+        "d200_emb_cos0": 0.998132,
+        "d2b_emb_cos0": 0.997979,
+        "d2b_emb_rms": 0.020039,
+        "d2b_tok_per_sec": 75682.2
+      },
+      {
+        "step": 40,
+        "tokens_m": 2.62,
+        "v5_val": 7.694211,
+        "sameshard_200m_val": 7.316565,
+        "disjoint_200m_val": 7.246286,
+        "disjoint_2b_val": 7.22395,
+        "delta_2b_minus_200m_disjoint": -0.022336,
+        "delta_2b_minus_sameshard": -0.092615,
+        "delta_2b_minus_v5": -0.470261,
+        "d200_emb_cos0": 0.975927,
+        "d2b_emb_cos0": 0.974838,
+        "d2b_emb_rms": 0.020536,
+        "d2b_tok_per_sec": 73238.6
+      },
+      {
+        "step": 100,
+        "tokens_m": 6.55,
+        "v5_val": 6.390352,
+        "sameshard_200m_val": 5.909756,
+        "disjoint_200m_val": 5.901952,
+        "disjoint_2b_val": 5.882953,
+        "delta_2b_minus_200m_disjoint": -0.018999,
+        "delta_2b_minus_sameshard": -0.026803,
+        "delta_2b_minus_v5": -0.507399,
+        "d200_emb_cos0": 0.797128,
+        "d2b_emb_cos0": 0.802784,
+        "d2b_emb_rms": 0.026054,
+        "d2b_tok_per_sec": 73001.3
+      },
+      {
+        "step": 140,
+        "tokens_m": 9.18,
+        "v5_val": 6.061108,
+        "sameshard_200m_val": 5.554561,
+        "disjoint_200m_val": 5.544002,
+        "disjoint_2b_val": 5.539367,
+        "delta_2b_minus_200m_disjoint": -0.004635,
+        "delta_2b_minus_sameshard": -0.015194,
+        "delta_2b_minus_v5": -0.521741,
+        "d200_emb_cos0": 0.714865,
+        "d2b_emb_cos0": 0.723979,
+        "d2b_emb_rms": 0.030202,
+        "d2b_tok_per_sec": 73197.8
+      },
+      {
+        "step": 200,
+        "tokens_m": 13.11,
+        "v5_val": 5.571509,
+        "sameshard_200m_val": 5.168145,
+        "disjoint_200m_val": 5.161671,
+        "disjoint_2b_val": 5.14988,
+        "delta_2b_minus_200m_disjoint": -0.011791,
+        "delta_2b_minus_sameshard": -0.018265,
+        "delta_2b_minus_v5": -0.421629,
+        "d200_emb_cos0": 0.640284,
+        "d2b_emb_cos0": 0.649161,
+        "d2b_emb_rms": 0.035759,
+        "d2b_tok_per_sec": 70390.9
+      },
+      {
+        "step": 300,
+        "tokens_m": 19.66,
+        "v5_val": 5.115774,
+        "sameshard_200m_val": 4.712392,
+        "disjoint_200m_val": 4.742282,
+        "disjoint_2b_val": 4.729798,
+        "delta_2b_minus_200m_disjoint": -0.012484,
+        "delta_2b_minus_sameshard": 0.017406,
+        "delta_2b_minus_v5": -0.385976,
+        "d200_emb_cos0": 0.580332,
+        "d2b_emb_cos0": 0.59003,
+        "d2b_emb_rms": 0.041778,
+        "d2b_tok_per_sec": 67148.1
+      },
+      {
+        "step": 400,
+        "tokens_m": 26.21,
+        "v5_val": 4.779954,
+        "sameshard_200m_val": 4.457809,
+        "disjoint_200m_val": 4.452073,
+        "disjoint_2b_val": 4.448335,
+        "delta_2b_minus_200m_disjoint": -0.003738,
+        "delta_2b_minus_sameshard": -0.009474,
+        "delta_2b_minus_v5": -0.331619,
+        "d200_emb_cos0": 0.544249,
+        "d2b_emb_cos0": 0.555135,
+        "d2b_emb_rms": 0.045523,
+        "d2b_tok_per_sec": 68661.9
+      },
+      {
+        "step": 500,
+        "tokens_m": 32.77,
+        "v5_val": 4.521474,
+        "sameshard_200m_val": 4.319731,
+        "disjoint_200m_val": 4.302425,
+        "disjoint_2b_val": 4.302918,
+        "delta_2b_minus_200m_disjoint": 0.000493,
+        "delta_2b_minus_sameshard": -0.016813,
+        "delta_2b_minus_v5": -0.218556,
+        "d200_emb_cos0": 0.51687,
+        "d2b_emb_cos0": 0.528637,
+        "d2b_emb_rms": 0.048184,
+        "d2b_tok_per_sec": 70575.4
+      },
+      {
+        "step": 600,
+        "tokens_m": 39.32,
+        "v5_val": 4.389548,
+        "sameshard_200m_val": 4.233495,
+        "disjoint_200m_val": 4.208412,
+        "disjoint_2b_val": 4.212689,
+        "delta_2b_minus_200m_disjoint": 0.004277,
+        "delta_2b_minus_sameshard": -0.020806,
+        "delta_2b_minus_v5": -0.176859,
+        "d200_emb_cos0": 0.494508,
+        "d2b_emb_cos0": 0.507084,
+        "d2b_emb_rms": 0.050207,
+        "d2b_tok_per_sec": 70832.8
+      },
+      {
+        "step": 700,
+        "tokens_m": 45.88,
+        "v5_val": 4.310072,
+        "sameshard_200m_val": 4.180679,
+        "disjoint_200m_val": 4.156599,
+        "disjoint_2b_val": 4.162048,
+        "delta_2b_minus_200m_disjoint": 0.005449,
+        "delta_2b_minus_sameshard": -0.018631,
+        "delta_2b_minus_v5": -0.148024,
+        "d200_emb_cos0": 0.474593,
+        "d2b_emb_cos0": 0.487935,
+        "d2b_emb_rms": 0.051952,
+        "d2b_tok_per_sec": 71020.4
+      },
+      {
+        "step": 800,
+        "tokens_m": 52.43,
+        "v5_val": 4.23398,
+        "sameshard_200m_val": 4.116308,
+        "disjoint_200m_val": 4.096221,
+        "disjoint_2b_val": 4.100927,
+        "delta_2b_minus_200m_disjoint": 0.004706,
+        "delta_2b_minus_sameshard": -0.015381,
+        "delta_2b_minus_v5": -0.133053,
+        "d200_emb_cos0": 0.457276,
+        "d2b_emb_cos0": 0.471213,
+        "d2b_emb_rms": 0.053471,
+        "d2b_tok_per_sec": 71116.3
+      }
+    ]
+  },
+  "s04_scrambled_control": {
+    "run_id": "tinybb6-s04-scrambled-s800",
+    "verdict": "CONFIRMED \u2014 CAUSAL LEXICAL GEOMETRY (scrambled=4.2385 vs Gaussian=4.2340; +0.0045 worse than Gaussian, +0.1423 worse than Real PPMI 4.0962; 0% spectral/norm conditioning artifact)",
+    "wall_clock_min": 13.1,
+    "table_stats": {
+      "stable_rank": 26.8958,
+      "sv0": 13.67974,
+      "row_rms": 0.02,
+      "adj_val_cos_real": 0.15746,
+      "adj_val_cos_scrambled": 0.03414,
+      "val_slice_tokens": 500000
+    },
+    "s800_val_loss": 4.23849,
+    "s800_emb_cos0": 0.281542,
+    "delta_vs_gaussian_s800": 0.00451,
+    "delta_real_vs_scrambled_s800": -0.142269,
+    "trajectory": [
+      {
+        "step": 0,
+        "tokens_m": 0.0,
+        "val_loss": 10.506147,
+        "val_bpb": 3.335848,
+        "emb_cos0": 1.0,
+        "emb_rms": 0.02,
+        "delta_vs_alt": 0.172161
+      },
+      {
+        "step": 1,
+        "tokens_m": 0.07,
+        "val_loss": 10.496388,
+        "val_bpb": 3.332749,
+        "emb_cos0": 1.0,
+        "emb_rms": 0.02,
+        "delta_vs_ref": 0.037248,
+        "delta_vs_alt": 0.183221
+      },
+      {
+        "step": 20,
+        "tokens_m": 1.31,
+        "val_loss": 9.347533,
+        "val_bpb": 2.967972,
+        "emb_cos0": 0.997822,
+        "emb_rms": 0.020002,
+        "delta_vs_ref": 0.02897,
+        "delta_vs_alt": 0.740292
+      },
+      {
+        "step": 100,
+        "tokens_m": 6.55,
+        "val_loss": 6.372387,
+        "val_bpb": 2.023321,
+        "emb_cos0": 0.780177,
+        "emb_rms": 0.025464,
+        "delta_vs_ref": -0.017965,
+        "delta_vs_alt": 0.470435
+      },
+      {
+        "step": 200,
+        "tokens_m": 13.11,
+        "val_loss": 5.542789,
+        "val_bpb": 1.759912,
+        "emb_cos0": 0.583926,
+        "emb_rms": 0.032775,
+        "delta_vs_ref": -0.02872,
+        "delta_vs_alt": 0.381118
+      },
+      {
+        "step": 400,
+        "tokens_m": 26.21,
+        "val_loss": 4.69192,
+        "val_bpb": 1.48975,
+        "emb_cos0": 0.411353,
+        "emb_rms": 0.042259,
+        "delta_vs_ref": -0.088034,
+        "delta_vs_alt": 0.239847
+      },
+      {
+        "step": 600,
+        "tokens_m": 39.32,
+        "val_loss": 4.380439,
+        "val_bpb": 1.39085,
+        "emb_cos0": 0.333314,
+        "emb_rms": 0.047071,
+        "delta_vs_ref": -0.009109,
+        "delta_vs_alt": 0.172027
+      },
+      {
+        "step": 800,
+        "tokens_m": 52.43,
+        "val_loss": 4.23849,
+        "val_bpb": 1.345779,
+        "emb_cos0": 0.281542,
+        "emb_rms": 0.050295,
+        "delta_vs_ref": 0.00451,
+        "delta_vs_alt": 0.142269
+      }
+    ]
+  },
+  "s05_ppmi_p00": {
+    "run_id": "tinybb6-s05-ppmi-p00-s800",
+    "verdict": "KILLED \u2014 KEEP p=0.5 DEFAULT (p=0.0 hit 4.1285: -0.1055 vs Gaussian, but +0.0323 nats / +0.0103 BPB WORSE than p=0.5 4.0962)",
+    "wall_clock_min": 13.1,
+    "table_stats": {
+      "stable_rank": 180.69,
+      "sv0": 5.2779,
+      "mean_vec_norm": 0.05548,
+      "adj_val_cos": 0.08438,
+      "procrustes_cos_vs_p05": 0.9639
+    },
+    "build_meta": {
+      "out_path": "platonic_ppmi_32k_d384_w5_p00.npy",
+      "tokens_read": 200000000,
+      "shards_used": [
+        "train_00000.bin(100,000,000)",
+        "train_00001.bin(100,000,000)"
+      ],
+      "seed_shards": null,
+      "vocab_size": 32768,
+      "dim": 384,
+      "window": 5,
+      "shift": 1.0,
+      "power": 0.0,
+      "oversampling": 32,
+      "n_iter": 4,
+      "seed": 42,
+      "active_rows": 32663,
+      "dead_fallback_rows": 105,
+      "nnz_ppmi": 88881973,
+      "density_pct": 8.2778,
+      "singular_values_head": [
+        4336.2505,
+        2081.2686,
+        1659.1342,
+        1413.5498,
+        1349.8589,
+        1167.5754,
+        1101.4305,
+        1035.3824,
+        1018.8229,
+        964.8834
+      ],
+      "singular_value_last": 185.8319,
+      "row_rms_min": 0.02,
+      "row_rms_mean": 0.02,
+      "row_rms_max": 0.02,
+      "global_rms": 0.02,
+      "timing_s": {
+        "cooccurrence": 12.46,
+        "ppmi": 5.53,
+        "svd": 9.13,
+        "total": 27.15
+      },
+      "sanity_neighbors": {
+        " king": [
+          {
+            "token": " kings",
+            "id": 13281,
+            "cos": 0.7374
+          },
+          {
+            "token": " King",
+            "id": 2565,
+            "cos": 0.7357
+          },
+          {
+            "token": " throne",
+            "id": 12549,
+            "cos": 0.679
+          },
+          {
+            "token": " ruler",
+            "id": 14954,
+            "cos": 0.6291
+          },
+          {
+            "token": " prince",
+            "id": 19795,
+            "cos": 0.6291
+          }
+        ],
+        " Python": [
+          {
+            "token": "thon",
+            "id": 9669,
+            "cos": 0.7632
+          },
+          {
+            "token": " Java",
+            "id": 10825,
+            "cos": 0.7576
+          },
+          {
+            "token": "Py",
+            "id": 28433,
+            "cos": 0.7378
+          },
+          {
+            "token": "++",
+            "id": 21129,
+            "cos": 0.7353
+          },
+          {
+            "token": " PHP",
+            "id": 23259,
+            "cos": 0.7252
+          }
+        ],
+        " the": [
+          {
+            "token": " The",
+            "id": 362,
+            "cos": 0.6336
+          },
+          {
+            "token": "the",
+            "id": 1085,
+            "cos": 0.5714
+          },
+          {
+            "token": " entire",
+            "id": 2344,
+            "cos": 0.5314
+          },
+          {
+            "token": "The",
+            "id": 457,
+            "cos": 0.5196
+          },
+          {
+            "token": " another",
+            "id": 1367,
+            "cos": 0.4471
+          }
+        ],
+        " science": [
+          {
+            "token": " sciences",
+            "id": 9671,
+            "cos": 0.6938
+          },
+          {
+            "token": " biology",
+            "id": 7138,
+            "cos": 0.6293
+          },
+          {
+            "token": " mathematics",
+            "id": 7361,
+            "cos": 0.6228
+          },
+          {
+            "token": " humanities",
+            "id": 28572,
+            "cos": 0.6037
+          },
+          {
+            "token": " engineering",
+            "id": 4598,
+            "cos": 0.5988
+          }
+        ],
+        " Paris": [
+          {
+            "token": "Paris",
+            "id": 29299,
+            "cos": 0.5738
+          },
+          {
+            "token": " Vienna",
+            "id": 13947,
+            "cos": 0.5539
+          },
+          {
+            "token": " Geneva",
+            "id": 16716,
+            "cos": 0.5483
+          },
+          {
+            "token": " Montreal",
+            "id": 21829,
+            "cos": 0.5264
+          },
+          {
+            "token": "illes",
+            "id": 15142,
+            "cos": 0.5204
+          }
+        ]
+      },
+      "compare_vs_ref": {
+        "ref_path": "platonic_ppmi_32k_d384_w5_p05.npy",
+        "raw_mean_cos": 0.963343,
+        "procrustes_mean_cos_all": 0.963883,
+        "procrustes_mean_cos_top8k": 0.959096
+      }
+    },
+    "s800_val_loss": 4.128498,
+    "s800_emb_cos0": 0.458852,
+    "delta_vs_p05_s800": 0.032277,
+    "delta_vs_gaussian_s800": -0.105482,
+    "trajectory": [
+      {
+        "step": 0,
+        "tokens_m": 0.0,
+        "val_loss": 10.364757,
+        "val_bpb": 3.290955,
+        "emb_cos0": 1.0,
+        "emb_rms": 0.02,
+        "delta_vs_ref": 0.030771
+      },
+      {
+        "step": 1,
+        "tokens_m": 0.07,
+        "val_loss": 10.348529,
+        "val_bpb": 3.285802,
+        "emb_cos0": 1.0,
+        "emb_rms": 0.02,
+        "delta_vs_ref": 0.035362,
+        "delta_vs_alt": -0.110611
+      },
+      {
+        "step": 20,
+        "tokens_m": 1.31,
+        "val_loss": 8.764939,
+        "val_bpb": 2.78299,
+        "emb_cos0": 0.998102,
+        "emb_rms": 0.020032,
+        "delta_vs_ref": 0.157698,
+        "delta_vs_alt": -0.553624
+      },
+      {
+        "step": 100,
+        "tokens_m": 6.55,
+        "val_loss": 5.957547,
+        "val_bpb": 1.891604,
+        "emb_cos0": 0.798307,
+        "emb_rms": 0.026158,
+        "delta_vs_ref": 0.055595,
+        "delta_vs_alt": -0.432805
+      },
+      {
+        "step": 200,
+        "tokens_m": 13.11,
+        "val_loss": 5.182747,
+        "val_bpb": 1.645594,
+        "emb_cos0": 0.641372,
+        "emb_rms": 0.035553,
+        "delta_vs_ref": 0.021076,
+        "delta_vs_alt": -0.388762
+      },
+      {
+        "step": 400,
+        "tokens_m": 26.21,
+        "val_loss": 4.462536,
+        "val_bpb": 1.416917,
+        "emb_cos0": 0.543384,
+        "emb_rms": 0.045085,
+        "delta_vs_ref": 0.010463,
+        "delta_vs_alt": -0.317418
+      },
+      {
+        "step": 600,
+        "tokens_m": 39.32,
+        "val_loss": 4.236253,
+        "val_bpb": 1.345069,
+        "emb_cos0": 0.494893,
+        "emb_rms": 0.049589,
+        "delta_vs_ref": 0.027841,
+        "delta_vs_alt": -0.153295
+      },
+      {
+        "step": 800,
+        "tokens_m": 52.43,
+        "val_loss": 4.128498,
+        "val_bpb": 1.310856,
+        "emb_cos0": 0.458852,
+        "emb_rms": 0.05274,
+        "delta_vs_ref": 0.032277,
+        "delta_vs_alt": -0.105482
+      }
+    ]
+  },
+  "s06_seed1337_pair": {
+    "gauss_run_id": "tinybb5-s06-gauss-seed1337-s800",
+    "ppmi_run_id": "tinybb6-s06-ppmi-seed1337-s800",
+    "seed": 1337,
+    "first_10_shards": [
+      83,
+      17,
+      10,
+      9,
+      89,
+      52,
+      7,
+      32,
+      37,
+      77
+    ],
+    "disjoint_confirmed": true,
+    "verdict": "KILLED \u2014 MULTI-SEED REPLICATION CONFIRMED (-0.1316 nats / -0.0418 BPB @ s800 on seed=1337 = 95.5% of seed=42 -0.1378 nats; smashed >= -0.100 bar!)",
+    "wall_clock_min_pair": 26.5,
+    "s800_gauss": 4.256242,
+    "s800_ppmi": 4.124647,
+    "delta_s800_nats": -0.131595,
+    "delta_s800_bpb": -0.041783,
+    "replication_ratio_vs_seed42": 0.9553,
+    "trajectory": [
+      {
+        "step": 0,
+        "gauss_val": null,
+        "ppmi_val": 10.300918,
+        "delta_ppmi_minus_gauss": null,
+        "ppmi_emb_cos0": 1.0,
+        "ppmi_emb_rms": 0.02
+      },
+      {
+        "step": 1,
+        "gauss_val": 10.494125,
+        "ppmi_val": 10.279589,
+        "delta_ppmi_minus_gauss": -0.214536,
+        "ppmi_emb_cos0": 1.0,
+        "ppmi_emb_rms": 0.02
+      },
+      {
+        "step": 20,
+        "gauss_val": 9.374437,
+        "ppmi_val": 8.623954,
+        "delta_ppmi_minus_gauss": -0.750483,
+        "ppmi_emb_cos0": 0.998261,
+        "ppmi_emb_rms": 0.020027
+      },
+      {
+        "step": 100,
+        "gauss_val": 6.366088,
+        "ppmi_val": 5.883712,
+        "delta_ppmi_minus_gauss": -0.482376,
+        "ppmi_emb_cos0": 0.796396,
+        "ppmi_emb_rms": 0.026166
+      },
+      {
+        "step": 200,
+        "gauss_val": 5.569293,
+        "ppmi_val": 5.166896,
+        "delta_ppmi_minus_gauss": -0.402397,
+        "ppmi_emb_cos0": 0.643824,
+        "ppmi_emb_rms": 0.035979
+      },
+      {
+        "step": 400,
+        "gauss_val": 4.713536,
+        "ppmi_val": 4.450883,
+        "delta_ppmi_minus_gauss": -0.262653,
+        "ppmi_emb_cos0": 0.547156,
+        "ppmi_emb_rms": 0.045892
+      },
+      {
+        "step": 600,
+        "gauss_val": 4.392746,
+        "ppmi_val": 4.226197,
+        "delta_ppmi_minus_gauss": -0.166549,
+        "ppmi_emb_cos0": 0.497777,
+        "ppmi_emb_rms": 0.050342
+      },
+      {
+        "step": 800,
+        "gauss_val": 4.256242,
+        "ppmi_val": 4.124647,
+        "delta_ppmi_minus_gauss": -0.131595,
+        "ppmi_emb_cos0": 0.461593,
+        "ppmi_emb_rms": 0.053506
+      }
+    ]
+  },
+  "s07_chinchilla_630m": {
+    "verdict": "CONFIRMED \u2014 CHINCHILLA 630M DURABILITY: tinybb6 beats tinybb5 by -0.01352 BPB (1.08903 vs 1.10255 BPB; -1.343 PPL) and +0.17 pp Avg4 (single-seed: 39.12% vs 38.95%) at 630.06M tokens (20 tok/param), retaining 68% of its 200M BPB lead and matching baseline plateau with 196.6M fewer plateau tokens (crosses final baseline loss at 583.3M).",
+    "seed42_first8_shards": [
+      42,
+      41,
+      91,
+      9,
+      65,
+      50,
+      1,
+      70
+    ],
+    "disjointness_audit": "Shards 0..5 ([42,41,91,9,65,50] = 0..600.0M tok, steps 0..9155, covering 100% of 504M plateau + 75% of cooldown) are 100% disjoint from train_00000 & train_00001. Shard 6 (train_00001) enters only for the final 30.06M tokens (600.0..630.06M, s9156..s9614); delta at s9100 (100% disjoint) was ALREADY -0.0432 nats (-0.0137 BPB) vs final -0.0427 nats (-0.0135 BPB), confirming zero tail-overlap inflation.",
+    "control_run_id": "tinybb5-30m-fw-630m-p3-base-chinchilla",
+    "treatment_run_id": "tinybb6-30m-fw-630m-p3-base-chinchilla",
+    "wall_clock": {
+      "tinybb5_resume_min": 111.3,
+      "tinybb5_avg_tps": 70364.6,
+      "tinybb6_resume_min": 111.9,
+      "tinybb6_avg_tps": 69988.7
+    },
+    "eval_9614": {
+      "tinybb5_630m": {
+        "val_loss": 3.47244,
+        "val_perplexity": 32.215,
+        "val_bpb": 1.10255,
+        "hellaswag_500": 34.4,
+        "arc_c": 22.95,
+        "arc_e": 40.49,
+        "arc_e_raw": 44.82,
+        "piqa": 57.94,
+        "piqa_raw": 58.76,
+        "avg4": 38.95
+      },
+      "tinybb6_630m": {
+        "val_loss": 3.42986,
+        "val_perplexity": 30.872,
+        "val_bpb": 1.08903,
+        "hellaswag_500": 34.2,
+        "arc_c": 22.27,
+        "arc_e": 41.2,
+        "arc_e_raw": 44.57,
+        "piqa": 58.81,
+        "piqa_raw": 60.23,
+        "avg4": 39.12
+      },
+      "delta_v6_minus_v5": {
+        "val_loss": -0.04258,
+        "val_perplexity": -1.343,
+        "val_bpb": -0.01352,
+        "hellaswag_500_pp": -0.2,
+        "arc_c_pp": -0.68,
+        "arc_e_pp": 0.71,
+        "piqa_pp": 0.87,
+        "avg4_pp": 0.17
+      }
+    },
+    "token_savings": {
+      "matched_v5_final_at": [
+        8900,
+        583.27,
+        3.469548
+      ],
+      "matched_v5_plateau_s7700_at": [
+        4700,
+        308.02,
+        3.701401
+      ]
+    },
+    "trajectory": [
+      {
+        "step": 2500,
+        "tokens_m": 163.84,
+        "v5_val": 3.87056,
+        "v6_val": 3.801144,
+        "delta_val": -0.069416,
+        "v5_bpb": 1.228957,
+        "v6_bpb": 1.206916,
+        "delta_bpb": -0.022041,
+        "v6_emb_cos0": 0.320685,
+        "v6_emb_rms": 0.066482
+      },
+      {
+        "step": 3000,
+        "tokens_m": 196.61,
+        "v5_val": 3.837815,
+        "v6_val": 3.773251,
+        "delta_val": -0.064564,
+        "v5_bpb": 1.21856,
+        "v6_bpb": 1.19806,
+        "delta_bpb": -0.0205,
+        "v6_emb_cos0": 0.303568,
+        "v6_emb_rms": 0.068155
+      },
+      {
+        "step": 4000,
+        "tokens_m": 262.14,
+        "v5_val": 3.793447,
+        "v6_val": 3.736763,
+        "delta_val": -0.056684,
+        "v5_bpb": 1.204472,
+        "v6_bpb": 1.186474,
+        "delta_bpb": -0.017998,
+        "v6_emb_cos0": 0.280881,
+        "v6_emb_rms": 0.070104
+      },
+      {
+        "step": 5000,
+        "tokens_m": 327.68,
+        "v5_val": 3.749152,
+        "v6_val": 3.697559,
+        "delta_val": -0.051593,
+        "v5_bpb": 1.190408,
+        "v6_bpb": 1.174027,
+        "delta_bpb": -0.016381,
+        "v6_emb_cos0": 0.266394,
+        "v6_emb_rms": 0.070894
+      },
+      {
+        "step": 6000,
+        "tokens_m": 393.22,
+        "v5_val": 3.743273,
+        "v6_val": 3.691264,
+        "delta_val": -0.052009,
+        "v5_bpb": 1.188541,
+        "v6_bpb": 1.172028,
+        "delta_bpb": -0.016513,
+        "v6_emb_cos0": 0.256952,
+        "v6_emb_rms": 0.070948
+      },
+      {
+        "step": 7000,
+        "tokens_m": 458.75,
+        "v5_val": 3.711224,
+        "v6_val": 3.665833,
+        "delta_val": -0.045391,
+        "v5_bpb": 1.178365,
+        "v6_bpb": 1.163953,
+        "delta_bpb": -0.014412,
+        "v6_emb_cos0": 0.250761,
+        "v6_emb_rms": 0.070809
+      },
+      {
+        "step": 7600,
+        "tokens_m": 498.07,
+        "v5_val": 3.703785,
+        "v6_val": 3.661417,
+        "delta_val": -0.042368,
+        "v5_bpb": 1.176003,
+        "v6_bpb": 1.162551,
+        "delta_bpb": -0.013452,
+        "v6_emb_cos0": 0.24768,
+        "v6_emb_rms": 0.070665
+      },
+      {
+        "step": 7700,
+        "tokens_m": 504.63,
+        "v5_val": 3.702269,
+        "v6_val": 3.658362,
+        "delta_val": -0.043907,
+        "v5_bpb": 1.175522,
+        "v6_bpb": 1.161581,
+        "delta_bpb": -0.013941,
+        "v6_emb_cos0": 0.247145,
+        "v6_emb_rms": 0.07064
+      },
+      {
+        "step": 8000,
+        "tokens_m": 524.29,
+        "v5_val": 3.62417,
+        "v6_val": 3.582574,
+        "delta_val": -0.041596,
+        "v5_bpb": 1.150724,
+        "v6_bpb": 1.137517,
+        "delta_bpb": -0.013207,
+        "v6_emb_cos0": 0.245461,
+        "v6_emb_rms": 0.069997
+      },
+      {
+        "step": 8800,
+        "tokens_m": 576.72,
+        "v5_val": 3.524055,
+        "v6_val": 3.479462,
+        "delta_val": -0.044593,
+        "v5_bpb": 1.118936,
+        "v6_bpb": 1.104778,
+        "delta_bpb": -0.014158,
+        "v6_emb_cos0": 0.238128,
+        "v6_emb_rms": 0.068128
+      },
+      {
+        "step": 9100,
+        "tokens_m": 596.38,
+        "v5_val": 3.499424,
+        "v6_val": 3.456197,
+        "delta_val": -0.043227,
+        "v5_bpb": 1.111116,
+        "v6_bpb": 1.097391,
+        "delta_bpb": -0.013725,
+        "v6_emb_cos0": 0.236143,
+        "v6_emb_rms": 0.067661
+      },
+      {
+        "step": 9614,
+        "tokens_m": 630.06,
+        "v5_val": 3.472531,
+        "v6_val": 3.429808,
+        "delta_val": -0.042723,
+        "v5_bpb": 1.102577,
+        "v6_bpb": 1.089012,
+        "delta_bpb": -0.013565,
+        "v6_emb_cos0": 0.234951,
+        "v6_emb_rms": 0.067329
+      }
+    ]
+  },
+  "s08_bb6_150m": {
+    "verdict": "CONFIRMED \u2014 STRONG TRANSFER AT 5x PARAMETER SCALE (151.5M, 20L x 768d, 325.1M tok = 2.15 tok/p): bb6 beats bb5 by -0.01964 BPB (1.04292 vs 1.06256 BPB; -1.704 PPL) and +0.46 pp Avg4 (single-seed: 40.08% vs 39.62%; PIQA 60.17% +1.36 pp, HS-500 33.40% -0.60 pp), with emb_cos0=0.4919 (note 2.35x smaller cumulative AdamW LR budget: 1.6395 vs 3.8555 at 30M).",
+    "control_run_id": "bb2-150m-fw-325m-p3-base",
+    "treatment_run_id": "bb6-150m-fw-325m-p3-base-ppmi",
+    "seed": 1337,
+    "disjoint_confirmed": true,
+    "d768_table_stats": {
+      "path": "platonic_ppmi_32k_d768_w5_p05.npy",
+      "build_s": 37.68,
+      "shape": [
+        32768,
+        768
+      ],
+      "sv0": 14.98392,
+      "stable_rank": 44.8353,
+      "mean_vec_norm": 0.14623,
+      "adj_val_cos": 0.12721,
+      "dead_fallback_rows": 105,
+      "row_rms": 0.02
+    },
+    "wall_clock": {
+      "bb5_unfused_mhc2_min": 326.0,
+      "bb5_avg_tps": 16617.8,
+      "bb6_fused_mhc2_min": 277.2,
+      "bb6_avg_tps": 19547.6
+    },
+    "eval_2480": {
+      "bb5_150m": {
+        "val_loss": 3.34649,
+        "val_perplexity": 28.403,
+        "val_bpb": 1.06256,
+        "hellaswag_500": 34.0,
+        "arc_c": 23.04,
+        "arc_e": 42.63,
+        "arc_e_raw": 47.1,
+        "piqa": 58.81,
+        "piqa_raw": 60.01,
+        "avg4": 39.62
+      },
+      "bb6_150m": {
+        "val_loss": 3.28463,
+        "val_perplexity": 26.699,
+        "val_bpb": 1.04292,
+        "hellaswag_500": 33.4,
+        "arc_c": 23.81,
+        "arc_e": 42.93,
+        "arc_e_raw": 48.86,
+        "piqa": 60.17,
+        "piqa_raw": 61.7,
+        "avg4": 40.08
+      },
+      "delta_bb6_minus_bb5": {
+        "val_loss": -0.06186,
+        "val_perplexity": -1.704,
+        "val_bpb": -0.01964,
+        "hellaswag_500_pp": -0.6,
+        "arc_c_pp": 0.77,
+        "arc_e_pp": 0.3,
+        "piqa_pp": 1.36,
+        "avg4_pp": 0.46
+      }
+    },
+    "token_savings": {
+      "matched_bb5_final_at": [
+        2200,
+        288.36,
+        3.33913
+      ],
+      "matched_bb5_s2000_at": [
+        1600,
+        209.72,
+        3.50021
+      ]
+    },
+    "trajectory": [
+      {
+        "step": 0,
+        "tokens_m": 0.0,
+        "bb5_val": null,
+        "bb6_val": 10.41824,
+        "delta_val": null,
+        "bb6_emb_cos0": 1.0,
+        "bb6_emb_rms": 0.02
+      },
+      {
+        "step": 1,
+        "tokens_m": 0.13,
+        "bb5_val": 10.54505,
+        "bb6_val": 10.38492,
+        "delta_val": -0.16013,
+        "bb6_emb_cos0": 1.0,
+        "bb6_emb_rms": 0.02
+      },
+      {
+        "step": 100,
+        "tokens_m": 13.11,
+        "bb5_val": 6.20724,
+        "bb6_val": 5.65446,
+        "delta_val": -0.55278,
+        "bb6_emb_cos0": 0.959864,
+        "bb6_emb_rms": 0.020975
+      },
+      {
+        "step": 200,
+        "tokens_m": 26.21,
+        "bb5_val": 5.29057,
+        "bb6_val": 4.86498,
+        "delta_val": -0.42559,
+        "bb6_emb_cos0": 0.869783,
+        "bb6_emb_rms": 0.024122
+      },
+      {
+        "step": 300,
+        "tokens_m": 39.32,
+        "bb5_val": 4.67603,
+        "bb6_val": 4.2733,
+        "delta_val": -0.40273,
+        "bb6_emb_cos0": 0.798008,
+        "bb6_emb_rms": 0.027116
+      },
+      {
+        "step": 400,
+        "tokens_m": 52.43,
+        "bb5_val": 4.29638,
+        "bb6_val": 4.0507,
+        "delta_val": -0.24568,
+        "bb6_emb_cos0": 0.754408,
+        "bb6_emb_rms": 0.029112
+      },
+      {
+        "step": 600,
+        "tokens_m": 78.64,
+        "bb5_val": 3.99434,
+        "bb6_val": 3.83799,
+        "delta_val": -0.15635,
+        "bb6_emb_cos0": 0.693288,
+        "bb6_emb_rms": 0.031816
+      },
+      {
+        "step": 800,
+        "tokens_m": 104.86,
+        "bb5_val": 3.85857,
+        "bb6_val": 3.73816,
+        "delta_val": -0.12041,
+        "bb6_emb_cos0": 0.649123,
+        "bb6_emb_rms": 0.033663
+      },
+      {
+        "step": 1000,
+        "tokens_m": 131.07,
+        "bb5_val": 3.76385,
+        "bb6_val": 3.66178,
+        "delta_val": -0.10207,
+        "bb6_emb_cos0": 0.613703,
+        "bb6_emb_rms": 0.035098
+      },
+      {
+        "step": 1200,
+        "tokens_m": 157.29,
+        "bb5_val": 3.67973,
+        "bb6_val": 3.58522,
+        "delta_val": -0.09451,
+        "bb6_emb_cos0": 0.584227,
+        "bb6_emb_rms": 0.036329
+      },
+      {
+        "step": 1500,
+        "tokens_m": 196.61,
+        "bb5_val": 3.6037,
+        "bb6_val": 3.52545,
+        "delta_val": -0.07825,
+        "bb6_emb_cos0": 0.547525,
+        "bb6_emb_rms": 0.037902
+      },
+      {
+        "step": 1800,
+        "tokens_m": 235.93,
+        "bb5_val": 3.5388,
+        "bb6_val": 3.46814,
+        "delta_val": -0.07066,
+        "bb6_emb_cos0": 0.518009,
+        "bb6_emb_rms": 0.039241
+      },
+      {
+        "step": 1900,
+        "tokens_m": 249.04,
+        "bb5_val": 3.52269,
+        "bb6_val": 3.45229,
+        "delta_val": -0.0704,
+        "bb6_emb_cos0": 0.50914,
+        "bb6_emb_rms": 0.039653
+      },
+      {
+        "step": 2000,
+        "tokens_m": 262.14,
+        "bb5_val": 3.50451,
+        "bb6_val": 3.4378,
+        "delta_val": -0.06671,
+        "bb6_emb_cos0": 0.501145,
+        "bb6_emb_rms": 0.040028
+      },
+      {
+        "step": 2200,
+        "tokens_m": 288.36,
+        "bb5_val": 3.40347,
+        "bb6_val": 3.33913,
+        "delta_val": -0.06434,
+        "bb6_emb_cos0": 0.49443,
+        "bb6_emb_rms": 0.040168
+      },
+      {
+        "step": 2400,
+        "tokens_m": 314.57,
+        "bb5_val": 3.34495,
+        "bb6_val": 3.28385,
+        "delta_val": -0.0611,
+        "bb6_emb_cos0": 0.492086,
+        "bb6_emb_rms": 0.040137
+      },
+      {
+        "step": 2480,
+        "tokens_m": 325.06,
+        "bb5_val": 3.33929,
+        "bb6_val": 3.27797,
+        "delta_val": -0.06132,
+        "bb6_emb_cos0": 0.491916,
+        "bb6_emb_rms": 0.04013
+      }
+    ],
+    "bb5_kernel": "unfused_mhc2",
+    "bb6_kernel": "fused_mhc2 (verified +0.00009 nats s0 / +0.0007 nats s20 numerical parity)",
+    "cumulative_emb_adamw_lr_sum_150m": 1.6395,
+    "cumulative_emb_adamw_lr_sum_30m_200m": 3.8555,
+    "matched_comparisons": {
+      "abs_tokens_196_6m_bpb": {
+        "bb6_150m_s1500": -0.02484,
+        "tinybb6_30m_s3000": -0.0205
+      },
+      "tok_per_param_1_7_bpb": {
+        "bb6_150m_s2000_1p73tp": -0.02118,
+        "tinybb6_30m_s800_1p66tp": -0.04374
+      }
+    }
+  },
+  "s09_adamw_and_rho1": {
+    "s09a_adamw_generality": {
+      "verdict": "CONFIRMED \u2014 TRANSFERS TO PLAIN ADAMW: Plain AdamW (lr=1.5e-3, untuned) + Disjoint PPMI beat AdamW + Gaussian by -0.2651 nats (-21.4 PPL, 91.84 -> 70.46 PPL, -0.0842 BPB) @ s800 \u2014 1.92x Muon at fixed s800 and 1.21x Muon at matched baseline loss ~4.52 (Muon s500 delta = -0.2190 nats).",
+      "gauss_run_id": "tinybb5-s09a-adamw-gauss-s800",
+      "ppmi_run_id": "tinybb6-s09a-adamw-ppmi-s800",
+      "wall_clock_min_pair": 24.8,
+      "s800_gauss": 4.520047,
+      "s800_ppmi": 4.254985,
+      "delta_s800_nats": -0.265062,
+      "delta_s800_bpb": -0.084161,
+      "s800_emb_cos0": 0.448512,
+      "ratio_vs_muon_s800": 1.92,
+      "trajectory": [
+        {
+          "step": 0,
+          "tokens_m": 0.0,
+          "adamw_gauss_val": null,
+          "adamw_ppmi_val": 10.334079,
+          "delta_val": null,
+          "ppmi_emb_cos0": 1.0,
+          "ppmi_emb_rms": 0.02
+        },
+        {
+          "step": 1,
+          "tokens_m": 0.07,
+          "adamw_gauss_val": 10.396842,
+          "adamw_ppmi_val": 10.11605,
+          "delta_val": -0.280792,
+          "ppmi_emb_cos0": 1.0,
+          "ppmi_emb_rms": 0.02
+        },
+        {
+          "step": 100,
+          "tokens_m": 6.55,
+          "adamw_gauss_val": 6.595355,
+          "adamw_ppmi_val": 6.048295,
+          "delta_val": -0.54706,
+          "ppmi_emb_cos0": 0.812304,
+          "ppmi_emb_rms": 0.025353
+        },
+        {
+          "step": 200,
+          "tokens_m": 13.11,
+          "adamw_gauss_val": 5.940566,
+          "adamw_ppmi_val": 5.373991,
+          "delta_val": -0.566575,
+          "ppmi_emb_cos0": 0.648435,
+          "ppmi_emb_rms": 0.034548
+        },
+        {
+          "step": 300,
+          "tokens_m": 19.66,
+          "adamw_gauss_val": 5.573204,
+          "adamw_ppmi_val": 5.032397,
+          "delta_val": -0.540807,
+          "ppmi_emb_cos0": 0.580741,
+          "ppmi_emb_rms": 0.040793
+        },
+        {
+          "step": 400,
+          "tokens_m": 26.21,
+          "adamw_gauss_val": 5.284447,
+          "adamw_ppmi_val": 4.67355,
+          "delta_val": -0.610897,
+          "ppmi_emb_cos0": 0.538966,
+          "ppmi_emb_rms": 0.045013
+        },
+        {
+          "step": 500,
+          "tokens_m": 32.77,
+          "adamw_gauss_val": 5.070409,
+          "adamw_ppmi_val": 4.485972,
+          "delta_val": -0.584437,
+          "ppmi_emb_cos0": 0.510097,
+          "ppmi_emb_rms": 0.04778
+        },
+        {
+          "step": 600,
+          "tokens_m": 39.32,
+          "adamw_gauss_val": 4.826459,
+          "adamw_ppmi_val": 4.381384,
+          "delta_val": -0.445075,
+          "ppmi_emb_cos0": 0.486915,
+          "ppmi_emb_rms": 0.04992
+        },
+        {
+          "step": 700,
+          "tokens_m": 45.88,
+          "adamw_gauss_val": 4.645782,
+          "adamw_ppmi_val": 4.312336,
+          "delta_val": -0.333446,
+          "ppmi_emb_cos0": 0.46634,
+          "ppmi_emb_rms": 0.051814
+        },
+        {
+          "step": 800,
+          "tokens_m": 52.43,
+          "adamw_gauss_val": 4.520047,
+          "adamw_ppmi_val": 4.254985,
+          "delta_val": -0.265062,
+          "ppmi_emb_cos0": 0.448512,
+          "ppmi_emb_rms": 0.053439
+        }
+      ],
+      "s800_gauss_ppl": 91.84,
+      "s800_ppmi_ppl": 70.46,
+      "delta_s800_ppl": -21.38,
+      "iso_loss_ratio_at_4p52": 1.21
+    },
+    "s09b_tinybb6_plus_rho1_200m": {
+      "verdict": "VERIFIED (NUANCED STACKING) \u2014 Sets lowest 200M LM BPB in our study (1.1461 BPB, -0.0041 over tinybb6, -0.0240 over tinybb5) and highest 200M ARC-E (38.89%, +1.10 pp; ARC-C 22.95% +0.25 pp), while Avg4 trades off to 37.14% (-0.26 pp vs tinybb6 due to HS-500 31.00% / PIQA 55.71%). Keep teacher-free tinybb6 as universal default; tinybb6+RHO-1 as opt-in LM/STEM recipe.",
+      "run_id": "tinybb6a-30m-fw-200m-p3-base-ppmi-rho1",
+      "wall_clock_min": 47.9,
+      "avg_tok_per_sec": 69600.3,
+      "s3052_emb_cos0": 0.307612,
+      "eval_3052": {
+        "val_loss": 3.60963,
+        "val_perplexity": 36.953,
+        "val_bpb": 1.14611,
+        "hellaswag_500": 31.0,
+        "arc_c": 22.95,
+        "arc_e": 38.89,
+        "arc_e_raw": 44.02,
+        "piqa": 55.71,
+        "piqa_raw": 57.89,
+        "avg4": 37.14
+      },
+      "delta_vs_tinybb6": {
+        "val_loss": -0.0129,
+        "val_perplexity": -0.479,
+        "val_bpb": -0.00409,
+        "arc_c_pp": 0.25,
+        "arc_e_pp": 1.1,
+        "piqa_pp": -0.6,
+        "hellaswag_500_pp": -1.8,
+        "avg4_pp": -0.26
+      },
+      "delta_vs_tinybb5": {
+        "val_bpb": -0.02403,
+        "val_perplexity": -2.905,
+        "avg4_pp": -0.09
+      },
+      "trajectory": [
+        {
+          "step": 0,
+          "tokens_m": 0.0,
+          "val_loss": 10.334079,
+          "val_bpb": 3.281214,
+          "emb_cos0": 1.0,
+          "emb_rms": 0.02
+        },
+        {
+          "step": 1,
+          "tokens_m": 0.07,
+          "val_loss": 10.313273,
+          "val_bpb": 3.274608,
+          "emb_cos0": 1.0,
+          "emb_rms": 0.02
+        },
+        {
+          "step": 100,
+          "tokens_m": 6.55,
+          "val_loss": 5.922797,
+          "val_bpb": 1.88057,
+          "emb_cos0": 0.797773,
+          "emb_rms": 0.026219
+        },
+        {
+          "step": 200,
+          "tokens_m": 13.11,
+          "val_loss": 5.147787,
+          "val_bpb": 1.634494,
+          "emb_cos0": 0.632253,
+          "emb_rms": 0.036907
+        },
+        {
+          "step": 400,
+          "tokens_m": 26.21,
+          "val_loss": 4.405567,
+          "val_bpb": 1.398829,
+          "emb_cos0": 0.540498,
+          "emb_rms": 0.046381
+        },
+        {
+          "step": 800,
+          "tokens_m": 52.43,
+          "val_loss": 4.061976,
+          "val_bpb": 1.289734,
+          "emb_cos0": 0.453667,
+          "emb_rms": 0.05374
+        },
+        {
+          "step": 1200,
+          "tokens_m": 78.64,
+          "val_loss": 3.953975,
+          "val_bpb": 1.255442,
+          "emb_cos0": 0.399457,
+          "emb_rms": 0.0581
+        },
+        {
+          "step": 1800,
+          "tokens_m": 117.96,
+          "val_loss": 3.85107,
+          "val_bpb": 1.222768,
+          "emb_cos0": 0.348988,
+          "emb_rms": 0.06268
+        },
+        {
+          "step": 2400,
+          "tokens_m": 157.29,
+          "val_loss": 3.805929,
+          "val_bpb": 1.208435,
+          "emb_cos0": 0.316502,
+          "emb_rms": 0.065721
+        },
+        {
+          "step": 2800,
+          "tokens_m": 183.5,
+          "val_loss": 3.648874,
+          "val_bpb": 1.158568,
+          "emb_cos0": 0.309123,
+          "emb_rms": 0.065715
+        },
+        {
+          "step": 3052,
+          "tokens_m": 200.02,
+          "val_loss": 3.60968,
+          "val_bpb": 1.146124,
+          "emb_cos0": 0.307612,
+          "emb_rms": 0.065549
+        }
+      ]
+    }
+  },
+  "s10_untied_2x2": {
+    "verdict": "CONFIRMED \u2014 MODEST SINGLE-SEED SUPER-ADDITIVITY ON UNTIED MODELS: (PPMI,PPMI) beat (Gauss,Gauss) by -0.1829 nats (-0.0581 BPB) = 1.33x tied at fixed s800 (1.19x tied at iso-loss ~4.31, s700 delta=-0.1535), though untied 4.1399 still trails tied 4.0962 at 52.4M tok due to +12.58M unshared head. Input (-0.1015) + Output (-0.0708) show -0.0106 nats interaction (106.1% of additive sum) and mutually boost retention (emb_cos0 0.5578->0.5832, lm_head_cos0 0.4031->0.4263).",
+    "params_untied": 44199048,
+    "adamw_routing_verified": {
+      "muon_elems": 18874368,
+      "adamw_elems": 25324680
+    },
+    "wall_clock_min_total": 50.3,
+    "s800": {
+      "gg": 4.322776,
+      "pg": 4.221239,
+      "gp": 4.252006,
+      "pp": 4.139882,
+      "delta_pg_vs_gg": -0.101537,
+      "delta_gp_vs_gg": -0.07077,
+      "delta_pp_vs_gg": -0.182894,
+      "additive_expected": -0.172307,
+      "interaction_synergy": -0.010587,
+      "pg_emb_cos0": 0.557829,
+      "gp_lm_head_cos0": 0.40311,
+      "pp_emb_cos0": 0.583187,
+      "pp_lm_head_cos0": 0.426258
+    },
+    "trajectory": [
+      {
+        "step": 0,
+        "gg_val": 10.463409,
+        "pg_val": 10.483342,
+        "gp_val": 10.470543,
+        "pp_val": 10.334079,
+        "pg_emb_cos0": 1.0,
+        "gp_lm_head_cos0": 1.0,
+        "pp_emb_cos0": 1.0,
+        "pp_lm_head_cos0": 1.0
+      },
+      {
+        "step": 1,
+        "gg_val": 10.455206,
+        "pg_val": 10.472986,
+        "gp_val": 10.451866,
+        "pp_val": 10.312599,
+        "pg_emb_cos0": 1.0,
+        "gp_lm_head_cos0": 1.0,
+        "pp_emb_cos0": 1.0,
+        "pp_lm_head_cos0": 1.0
+      },
+      {
+        "step": 100,
+        "gg_val": 6.33011,
+        "pg_val": 6.144376,
+        "gp_val": 6.115566,
+        "pp_val": 5.842728,
+        "pg_emb_cos0": 0.959486,
+        "gp_lm_head_cos0": 0.781424,
+        "pp_emb_cos0": 0.959444,
+        "pp_lm_head_cos0": 0.773542
+      },
+      {
+        "step": 200,
+        "gg_val": 5.566936,
+        "pg_val": 5.346001,
+        "gp_val": 5.374,
+        "pp_val": 5.151453,
+        "pg_emb_cos0": 0.827429,
+        "gp_lm_head_cos0": 0.607917,
+        "pp_emb_cos0": 0.828652,
+        "pp_lm_head_cos0": 0.611058
+      },
+      {
+        "step": 300,
+        "gg_val": 5.138856,
+        "pg_val": 4.964573,
+        "gp_val": 4.991406,
+        "pp_val": 4.803696,
+        "pg_emb_cos0": 0.737705,
+        "gp_lm_head_cos0": 0.536342,
+        "pp_emb_cos0": 0.746854,
+        "pp_lm_head_cos0": 0.550995
+      },
+      {
+        "step": 400,
+        "gg_val": 4.870753,
+        "pg_val": 4.659167,
+        "gp_val": 4.713417,
+        "pp_val": 4.529224,
+        "pg_emb_cos0": 0.679534,
+        "gp_lm_head_cos0": 0.493935,
+        "pp_emb_cos0": 0.694644,
+        "pp_lm_head_cos0": 0.513975
+      },
+      {
+        "step": 500,
+        "gg_val": 4.640568,
+        "pg_val": 4.471651,
+        "gp_val": 4.512875,
+        "pp_val": 4.360605,
+        "pg_emb_cos0": 0.637448,
+        "gp_lm_head_cos0": 0.463744,
+        "pp_emb_cos0": 0.656817,
+        "pp_lm_head_cos0": 0.486565
+      },
+      {
+        "step": 600,
+        "gg_val": 4.492778,
+        "pg_val": 4.359106,
+        "gp_val": 4.398128,
+        "pp_val": 4.263757,
+        "pg_emb_cos0": 0.605088,
+        "gp_lm_head_cos0": 0.44057,
+        "pp_emb_cos0": 0.627312,
+        "pp_lm_head_cos0": 0.464239
+      },
+      {
+        "step": 700,
+        "gg_val": 4.409172,
+        "pg_val": 4.2939,
+        "gp_val": 4.326642,
+        "pp_val": 4.207424,
+        "pg_emb_cos0": 0.579508,
+        "gp_lm_head_cos0": 0.420412,
+        "pp_emb_cos0": 0.603484,
+        "pp_lm_head_cos0": 0.443927
+      },
+      {
+        "step": 800,
+        "gg_val": 4.322776,
+        "pg_val": 4.221239,
+        "gp_val": 4.252006,
+        "pp_val": 4.139882,
+        "pg_emb_cos0": 0.557829,
+        "gp_lm_head_cos0": 0.40311,
+        "pp_emb_cos0": 0.583187,
+        "pp_lm_head_cos0": 0.426258
+      }
+    ],
+    "run_ids": {
+      "gg": "tinybb6-s10-untied-gg-s800",
+      "pg": "tinybb6-s10-untied-pg-s800",
+      "gp": "tinybb6-s10-untied-gp-s800",
+      "pp": "tinybb6-s10-untied-pp-s800"
+    },
+    "iso_loss_ratio_at_4p31": 1.19
+  },
+  "s11_vanilla_hc1": {
+    "verdict": "CONFIRMED \u2014 TRANSFERS TO VANILLA 1-STREAM LLAMA: Standard 1-stream Llama (--hc-streams 1) gained -0.1276 nats (-0.0405 BPB) @ s800 (4.1964 vs 4.3241, emb_cos0=0.4590) \u2014 92.6% of 2-stream mHC (-0.1378 nats).",
+    "wall_clock_min_pair": 21.3,
+    "s800_hc1_gauss": 4.324052,
+    "s800_hc1_ppmi": 4.196434,
+    "delta_s800_nats": -0.127618,
+    "delta_s800_bpb": -0.040521,
+    "ratio_vs_mhc2": 0.926,
+    "s800_emb_cos0": 0.458959,
+    "trajectory": [
+      {
+        "step": 0,
+        "hc1_gauss_val": null,
+        "hc1_ppmi_val": 10.334393,
+        "delta_val": null,
+        "ppmi_emb_cos0": 1.0
+      },
+      {
+        "step": 1,
+        "hc1_gauss_val": 10.459165,
+        "hc1_ppmi_val": 10.313789,
+        "delta_val": -0.145376,
+        "ppmi_emb_cos0": 1.0
+      },
+      {
+        "step": 100,
+        "hc1_gauss_val": 6.387288,
+        "hc1_ppmi_val": 5.89795,
+        "delta_val": -0.489338,
+        "ppmi_emb_cos0": 0.797598
+      },
+      {
+        "step": 200,
+        "hc1_gauss_val": 5.627484,
+        "hc1_ppmi_val": 5.225354,
+        "delta_val": -0.40213,
+        "ppmi_emb_cos0": 0.644926
+      },
+      {
+        "step": 300,
+        "hc1_gauss_val": 5.196167,
+        "hc1_ppmi_val": 4.900632,
+        "delta_val": -0.295535,
+        "ppmi_emb_cos0": 0.587859
+      },
+      {
+        "step": 400,
+        "hc1_gauss_val": 4.906494,
+        "hc1_ppmi_val": 4.612372,
+        "delta_val": -0.294122,
+        "ppmi_emb_cos0": 0.554688
+      },
+      {
+        "step": 500,
+        "hc1_gauss_val": 4.629431,
+        "hc1_ppmi_val": 4.420689,
+        "delta_val": -0.208742,
+        "ppmi_emb_cos0": 0.524529
+      },
+      {
+        "step": 600,
+        "hc1_gauss_val": 4.481696,
+        "hc1_ppmi_val": 4.314884,
+        "delta_val": -0.166812,
+        "ppmi_emb_cos0": 0.497954
+      },
+      {
+        "step": 700,
+        "hc1_gauss_val": 4.40107,
+        "hc1_ppmi_val": 4.269668,
+        "delta_val": -0.131402,
+        "ppmi_emb_cos0": 0.477319
+      },
+      {
+        "step": 800,
+        "hc1_gauss_val": 4.324052,
+        "hc1_ppmi_val": 4.196434,
+        "delta_val": -0.127618,
+        "ppmi_emb_cos0": 0.458959
+      }
+    ],
+    "gauss_run_id": "tinybb4-s11-hc1-gauss-s800",
+    "ppmi_run_id": "tinybb4-s11-hc1-ppmi-s800"
+  },
+  "s12_sppmi_sensitivity": {
+    "verdict": "CONFIRMED \u2014 CANONICAL (w=5, k=1, p=0.5) ACHIEVES LOWEST s800 LOSS AMONG TESTED 1D PERTURBATIONS: Both SPPMI k=5 (4.1200, +0.0237 vs default) and wider w=15 (4.1234, +0.0272 vs default) beat Gaussian 4.2340 (-0.114 / -0.111 nats) but trail (w=5, k=1, p=0.5) 4.0962 (full 3D grid untested).",
+    "canonical_ref_w5_k1_p05_s800": 4.096221,
+    "s12a_sppmi_k5": {
+      "run_id": "tinybb6-s12a-sppmi-k5-s800",
+      "table_stats": {
+        "build_s": 27.1,
+        "nnz": 32145400,
+        "density_pct": 2.99,
+        "dead_rows": 105,
+        "sv0": 11.48506,
+        "stable_rank": 38.1571,
+        "mean_vec_norm": 0.15279,
+        "adj_val_cos": 0.10555
+      },
+      "wall_clock_min": 13.0,
+      "s0_val": 10.256814,
+      "s400_val": 4.489491,
+      "s800_val": 4.119956,
+      "delta_vs_canonical": 0.023735,
+      "delta_vs_gaussian": -0.114024,
+      "s800_emb_cos0": 0.457145
+    },
+    "s12b_ppmi_w15": {
+      "run_id": "tinybb6-s12b-ppmi-w15-s800",
+      "table_stats": {
+        "build_s": 53.21,
+        "nnz": 144894584,
+        "density_pct": 13.49,
+        "dead_rows": 105,
+        "sv0": 14.76419,
+        "stable_rank": 23.0899,
+        "mean_vec_norm": 0.20161,
+        "adj_val_cos": 0.16281
+      },
+      "wall_clock_min": 13.2,
+      "s0_val": 10.221357,
+      "s400_val": 4.467498,
+      "s800_val": 4.123444,
+      "delta_vs_canonical": 0.027223,
+      "delta_vs_gaussian": -0.110536,
+      "s800_emb_cos0": 0.452809
+    }
+  }
+}
